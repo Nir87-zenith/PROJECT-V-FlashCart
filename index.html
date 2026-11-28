@@ -1,0 +1,103 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flash Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <h1>Flash <span>Cart</span></h1>
+            <p>Your Favourite Shopping Destination</p>
+
+            <form id="loginForm">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter password"
+                       minlength="6" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p class="small-text">Demo website for college project</p>
+        </div>
+    </div>
+
+    <!-- Main Website -->
+    <div id="mainPage" class="hidden">
+
+        <header>
+            <h2>Flash <span>Cart</span></h2>
+
+            <div>
+                <button onclick="showHome()">Home</button>
+                <button onclick="showCart()">Cart 🛒 (<span id="cartCount">0</span>)</button>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Homepage -->
+        <div id="homePage">
+
+            <section class="banner">
+                <h1>Big Deals. Better Choices.</h1>
+                <p>Discover your favourite products at amazing prices.</p>
+                <button onclick="goToProducts()">Shop Now</button>
+            </section>
+
+            <section class="section">
+                <h2>Shop by Category</h2>
+
+                <div class="categories">
+                    <button onclick="filterProducts('All')">All</button>
+                    <button onclick="filterProducts('Electronics')">Electronics</button>
+                    <button onclick="filterProducts('Fashion')">Fashion</button>
+                    <button onclick="filterProducts('Home')">Home</button>
+                    <button onclick="filterProducts('Beauty')">Beauty</button>
+                </div>
+            </section>
+
+            <section class="section" id="productsSection">
+                <h2 id="productTitle">Our Products</h2>
+
+                <input type="text" id="searchBox"
+                       placeholder="Search products..."
+                       oninput="searchProducts()">
+
+                <div id="productList" class="product-list"></div>
+            </section>
+
+        </div>
+
+        <!-- Shopping Cart -->
+        <div id="cartPage" class="section hidden">
+            <h1>My Shopping Cart</h1>
+
+            <div id="cartItems"></div>
+
+            <div class="total-box">
+                <h2>Total: ₹<span id="totalPrice">0</span></h2>
+                <button onclick="checkout()">Place Order</button>
+                <button class="back-button" onclick="showHome()">Continue Shopping</button>
+            </div>
+        </div>
+
+        <footer>
+            <h2>Flash Cart</h2>
+            <p>Making shopping simple and enjoyable.</p>
+            <p>© 2026 Flash Cart | College Project</p>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
