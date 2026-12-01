@@ -453,3 +453,15 @@ main{
     font-family: inherit;
     font-size: 14px;
 }
+
+.card a{
+    opacity: 1;
+}
+
+.card-img a{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
