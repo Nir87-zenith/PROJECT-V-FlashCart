@@ -11,21 +11,16 @@ const visible=selected==="All" ? products : products.filter(function(p) { return
 const grid=document.getElementById("product-grid");
 
 visible.forEach(function(p){
-    let stockText,stockClass;
+    let stockText = "";
+    let stockClass = "";
 
     if(p.stock===0){
         stockText="Out of Stock";
         stockClass="out";
     }
-    
     else if(p.stock<=5){
         stockText="Only "+p.stock+" left!!!";
         stockClass="low";
-    }
-    
-    else{
-        stockText="In Stock: "+p.stock;
-        stockClass="in";
     }
 
     grid.innerHTML +=`
