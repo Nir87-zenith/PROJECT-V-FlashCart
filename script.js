@@ -9,13 +9,13 @@ var products = [
     },
     {
         name: "Smart Watch",
-        category: "Electronics",
+        category: "Accessories",
         price: 1999,
         image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"
     },
     {
         name: "Running Shoes",
-        category: "Fashion",
+        category: "Sports",
         price: 1799,
         image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"
     },
@@ -35,7 +35,7 @@ var products = [
         name: "Coffee Maker",
         category: "Home",
         price: 2499,
-        image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400"
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXZQ56dz2SUWxPYr1v-UUgiro6dWB4iWb_ARgisEpWlA&s=10"
     },
     {
         name: "Beauty Products",
@@ -44,11 +44,12 @@ var products = [
         image: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400"
     },
     {
-        name: "Skincare Set",
+        name: "sunscreen",
         category: "Beauty",
-        price: 999,
-        image: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=400"
+        price: 499,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzuGiho5IrXe234-qgYK8oLbRQki-l_wveHSn2teNopg&s"
     }
+    
 ];
 
 var cart = [];
@@ -123,6 +124,48 @@ function searchProducts() {
     }
 
     displayProducts(filtered);
+}
+
+function sortProducts() {
+
+    // Get selected sorting option
+    var sort = document.getElementById("sortBox").value;
+
+    // Sort products by selected option
+    if (sort == "low") {
+
+        products.sort(function(a, b) {
+            return a.price - b.price;
+        });
+
+    }
+
+    else if (sort == "high") {
+
+        products.sort(function(a, b) {
+            return b.price - a.price;
+        });
+
+    }
+
+    else if (sort == "az") {
+
+        products.sort(function(a, b) {
+            return a.name.localeCompare(b.name);
+        });
+
+    }
+
+    else if (sort == "za") {
+
+        products.sort(function(a, b) {
+            return b.name.localeCompare(a.name);
+        });
+
+    }
+
+    // Display sorted products
+    displayProducts(products);
 }
 
 // Add products to cart

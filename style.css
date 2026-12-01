@@ -317,4 +317,18 @@ footer {
     .banner {
         padding: 30px 20px;
     }
+    #sortBox {
+    padding: 12px 15px;
+    background: #201f1a;
+    color: rgb(248, 244, 244);
+    border: 1px solid #665638;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+}
+
+#sortBox option {
+    background: #201f1a;
+    color: white;
+}
 }

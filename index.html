@@ -35,6 +35,7 @@
     <div id="mainPage" class="hidden">
 
         <header>
+            <img src="logo.png" alt="Flash Cart Logo" width="50" height="50">
             <h2>Flash <span>Cart</span></h2>
 
             <div>
@@ -58,24 +59,34 @@
 
                 <div class="categories">
                     <button onclick="filterProducts('All')">All</button>
-                    <button onclick="filterProducts('Electronics')">Electronics</button>
+                    <button onclick="filterProducts('Accessories')">Accessories</button>
                     <button onclick="filterProducts('Fashion')">Fashion</button>
                     <button onclick="filterProducts('Home')">Home</button>
                     <button onclick="filterProducts('Beauty')">Beauty</button>
+                     <button onclick="filterProducts('Electronics')">Electronics</button>
+                      <button onclick="filterProducts('Sports')">Sports</button>
+                    
+                    
+
                 </div>
             </section>
 
             <section class="section" id="productsSection">
                 <h2 id="productTitle">Our Products</h2>
-
+                <select id="sortBox" onchange="sortProducts()">
+    <option value="default"></option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+    <option value="az">Name: A to Z</option>
+    <option value="za">Name: Z to A</option>
+</select>
+<br><br>
                 <input type="text" id="searchBox"
                        placeholder="Search products..."
                        oninput="searchProducts()">
 
                 <div id="productList" class="product-list"></div>
-            </section>
 
-        </div>
 
         <!-- Shopping Cart -->
         <div id="cartPage" class="section hidden">
@@ -93,7 +104,7 @@
         <footer>
             <h2>Flash Cart</h2>
             <p>Making shopping simple and enjoyable.</p>
-            <p>© 2026 Flash Cart | College Project</p>
+            
         </footer>
 
     </div>
@@ -101,3 +112,4 @@
     <script src="script.js"></script>
 </body>
 </html>
+
