@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #243b55;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-bottom: 18px;
+            color: #243b55;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #cancelBtn {
+            background: #64748b;
+            display: none;
+            margin-left: 8px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+        }
+
+        .filters input,
+        .filters select {
+            flex: 1;
+        }
+
+        .task {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #2563eb;
+            padding: 18px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .task h3 {
+            margin-bottom: 8px;
+        }
+
+        .task p {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .task button {
+            margin-right: 8px;
+        }
+
+        .edit-btn {
+            background: #d97706;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        #message {
+            margin-top: 12px;
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .filters {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Task Tracker</h1>
+
+        <div class="card">
+            <h2 id="formTitle">Add New Task</h2>
+
+            <form id="taskForm">
+
+                <input
+                    type="text"
+                    id="title"
+                    placeholder="Enter task title"
+                    required
+                    minlength="3"
+                    maxlength="100"
+                >
+
+                <textarea
+                    id="description"
+                    placeholder="Enter task description"
+                    required
+                    minlength="3"
+                    maxlength="500"
+                ></textarea>
+
+                <select id="status">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+
+                <button type="submit" id="submitBtn">
+                    Add Task
+                </button>
+
+                <button type="button" id="cancelBtn">
+                    Cancel
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+        </div>
+
+        <div class="card">
+
+            <h2>My Tasks</h2>
+
+            <div class="filters">
+
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="Search tasks..."
+                >
+
+                <select id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+
+            </div>
+
+            <div id="taskList">
+                Loading tasks...
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="api.js"></script>
+
+    <script>
+
+        let editingTaskId = null;
+
+        // Load tasks from the backend
+        async function loadTasks() {
+            const search = document.getElementById("search").value;
+            const status = document.getElementById("filterStatus").value;
+
+            try {
+                const tasks = await getTasks(search, status);
+                displayTasks(tasks);
+            } catch (error) {
+                document.getElementById("taskList").textContent =
+                    "Unable to connect to backend. " + error.message;
+
+                console.error(error);
+            }
+        }
+
+        // Display tasks on the webpage
+        function displayTasks(tasks) {
+            const taskList = document.getElementById("taskList");
+            taskList.innerHTML = "";
+
+            if (tasks.length === 0) {
+                taskList.textContent = "No tasks found.";
+                return;
+            }
+
+            tasks.forEach(task => {
+                const div = document.createElement("div");
+                div.className = "task";
+
+                const heading = document.createElement("h3");
+                heading.textContent = task.title;
+
+                const description = document.createElement("p");
+                description.textContent = task.description;
+
+                const status = document.createElement("p");
+                status.textContent = "Status: " + task.status;
+
+                const editButton = document.createElement("button");
+                editButton.className = "edit-btn";
+                editButton.textContent = "Edit";
+                editButton.onclick = () => editTask(task);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "delete-btn";
+                deleteButton.textContent = "Delete";
+                deleteButton.onclick = () => deleteTaskFromUI(task.id);
+
+                div.append(
+                    heading,
+                    description,
+                    status,
+                    editButton,
+                    deleteButton
+                );
+
+                taskList.appendChild(div);
+            });
+        }
+
+        // Create a new task or update an existing task
+        document.getElementById("taskForm").addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const taskData = {
+                    title: document.getElementById("title").value.trim(),
+                    description: document.getElementById("description").value.trim(),
+                    status: document.getElementById("status").value
+                };
+
+                if (
+                    taskData.title.length < 3 ||
+                    taskData.description.length < 3
+                ) {
+                    showMessage(
+                        "Title and description must contain at least 3 characters."
+                    );
+                    return;
+                }
+
+                try {
+                    if (editingTaskId !== null) {
+                        await updateTask(editingTaskId, taskData);
+                        showMessage("Task updated successfully!");
+                    } else {
+                        await createTask(taskData);
+                        showMessage("Task created successfully!");
+                    }
+
+                    resetForm();
+                    loadTasks();
+
+                } catch (error) {
+                    showMessage("Error: " + error.message);
+                    console.error(error);
+                }
+            }
+        );
+
+        // Load task details into the form for editing
+        function editTask(task) {
+            editingTaskId = task.id;
+
+            document.getElementById("title").value = task.title;
+            document.getElementById("description").value = task.description;
+            document.getElementById("status").value = task.status;
+
+            document.getElementById("formTitle").textContent =
+                "Edit Task #" + task.id;
+
+            document.getElementById("submitBtn").textContent =
+                "Update Task";
+
+            document.getElementById("cancelBtn").style.display =
+                "inline-block";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        // Delete a task from the backend
+        async function deleteTaskFromUI(taskId) {
+            if (!confirm("Are you sure you want to delete this task?")) {
+                return;
+            }
+
+            try {
+                await deleteTask(taskId);
+                showMessage("Task deleted successfully!");
+                loadTasks();
+
+            } catch (error) {
+                showMessage("Error: " + error.message);
+                console.error(error);
+            }
+        }
+
+        // Reset the form
+        function resetForm() {
+            document.getElementById("taskForm").reset();
+
+            editingTaskId = null;
+
+            document.getElementById("formTitle").textContent =
+                "Add New Task";
+
+            document.getElementById("submitBtn").textContent =
+                "Add Task";
+
+            document.getElementById("cancelBtn").style.display =
+                "none";
+        }
+
+        // Display messages
+        function showMessage(message) {
+            document.getElementById("message").textContent = message;
+        }
+
+        // Handle search and status filtering
+        document.getElementById("search").addEventListener(
+            "input",
+            loadTasks
+        );
+
+        document.getElementById("filterStatus").addEventListener(
+            "change",
+            loadTasks
+        );
+
+        // Handle form cancellation
+        document.getElementById("cancelBtn").addEventListener(
+            "click",
+            resetForm
+        );
+
+        // Load tasks when the webpage opens
+        loadTasks();
+
+    </script>
+
+</body>
+</html>
