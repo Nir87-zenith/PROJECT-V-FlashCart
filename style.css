@@ -317,6 +317,7 @@ button:disabled{
 .qty span{
     min-width:20px;
     font-size: 16px;
+    text-align: center;
 }
 
 .cart-panel{
@@ -512,4 +513,79 @@ main{
 
 .detail-info .price{
     font-size: 28px;
+}
+
+.detail-more{
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 32px 40px;
+    display: grid;
+    gap: 20px;
+}
+
+.detail-block{
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.detail-block h3{
+    margin: 0 0 12px;
+    font-weight: 500;
+}
+
+.detail-block p{
+    color: #a0a0a8;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.detail-block ul{
+    color: #a0a0a8;
+    line-height: 1.9;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.detail-actions{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.stage-main{
+    transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.review-panel{
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    bottom: 24px;
+    width: 380px;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(60px);
+    transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.5s ease, visibility 0.7s;
+    z-index: 90;
+}
+
+.reviews-open .stage-main{
+    transform: translateX(-200px);
+}
+
+.reviews-open .review-panel{
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
 }
