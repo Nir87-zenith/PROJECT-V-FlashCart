@@ -126,6 +126,95 @@ if(!p){
     reviewClose.addEventListener("click", function(){
         document.body.classList.remove("reviews-open");
     });
+
+    let reviews = JSON.parse(localStorage.getItem("reviews")) || {};
+    let chosen = 0;
+
+    function safe(text){
+        const d = document.createElement("div");
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    function renderReviews(){
+        const list = reviews[p.id] || [];
+
+        let sum = 0;
+        list.forEach(function(r){
+            sum += r.rating;
+        });
+        const avg = list.length ? (sum / list.length).toFixed(1) : "0.0";
+
+        let items = "";
+        list.forEach(function(r){
+            items += `
+                <div class="review-item">
+                    <div class="review-top">
+                        <strong>${safe(r.name)}</strong>
+                        <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                    </div>
+                    <p>${safe(r.text)}</p>
+                </div>`;
+        });
+
+        if(items === ""){
+            items = `<p class="cart-empty">No reviews yet. Be the first!</p>`;
+        }
+
+        document.getElementById("review-body").innerHTML = `
+            <div class="review-summary">
+                <span class="big-rating">${avg}</span>
+                <span>out of 5 · ${list.length} review(s)</span>
+            </div>
+            <div class="review-form">
+                <input type="text" id="r-name" placeholder="Your name">
+                <div class="star-pick" id="star-pick">
+                    <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+                </div>
+                <textarea id="r-text" rows="3" placeholder="Write your review"></textarea>
+                <button id="r-submit">Submit Review</button>
+            </div>
+            <div class="review-list">${items}</div>`;
+    }
+
+    renderReviews();
+
+    function paintStars(){
+        const stars = document.querySelectorAll("#star-pick span");
+        stars.forEach(function(s){
+            s.classList.toggle("on", Number(s.dataset.v) <= chosen);
+        });
+    }
+
+    const reviewBody = document.getElementById("review-body");
+
+    reviewBody.addEventListener("click", function(e){
+
+        if(e.target.dataset.v){
+            chosen = Number(e.target.dataset.v);
+            paintStars();
+        }
+
+        if(e.target.id === "r-submit"){
+            const name = document.getElementById("r-name").value.trim();
+            const text = document.getElementById("r-text").value.trim();
+
+            if(name === "" || text === "" || chosen === 0){
+                alert("Please enter your name, pick a star rating and write a review.");
+                return;
+            }
+
+            if(!reviews[p.id]){
+                reviews[p.id] = [];
+            }
+
+            reviews[p.id].unshift({ name: name, rating: chosen, text: text });
+            localStorage.setItem("reviews", JSON.stringify(reviews));
+
+            chosen = 0;
+            renderReviews();
+        }
+    });
 }
 
 function renderCart(){
