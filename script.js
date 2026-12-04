@@ -48,49 +48,355 @@ var products = [
         category: "Beauty",
         price: 499,
         image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzuGiho5IrXe234-qgYK8oLbRQki-l_wveHSn2teNopg&s"
-    }
+    },
+     {
+        name: "Face wash",
+        category: "Beauty",
+        price: 358,
+        image:"https://www.dotandkey.com/cdn/shop/files/1copy3_large.jpg?v=1772454016" 
+     },
+     {
+        name:"Ring",
+        category:"Accessories",
+        price: 1999,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPf32yr7K2icNhcf2d5GWvU3ntz8FnoPRlv_09LA-5gQ&s=10"
+     },
+      {
+        name: "leather jacket",
+        category: "Fashion",
+        price: 899,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpXDSRIyrdUaF-1ptuAhEElcftRBGdqZDodCqN1LTOFw&s=10"
+      },
+      {
+        name: "Sunglasses",
+        category: "Accessories",
+        price: 1299,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaQk31OQaK0ZNfUOrhxgO3E6Hbr4aLRocYLlIcwA1k4A&s=10"
+      },
+       {
+        name: "baggy jeans",
+        category: "Fashion",
+        price: 1499,
+        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnLeiMC0dyuIrRlzJHjj6iAMYcniLRgGCxmjUWZbDwKA&s"
+       },
+       {
+        name: "Bluetooth Speaker",
+        category: "Electronics",
+        price: 2499,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7JWG88OLx0qt-MxeAci4XJGKKb0gNmmT7QQySayvDUA&s=10"
+       } ,
+       {
+        name: "Smartphone",
+        category: "Electronics",
+        price: 19999,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLNRdHXGCVC-K23Fd22oRLST9aSwGYSybndmLAZaDdFA&s=10"
+       },
+       {
+        name:"boxing gloves",
+        category:"Sports",
+        price: 999,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVFqQCyO_EEyB17FWKCIx4NLOgI8Cp6IoZtYy9tAJ_UQ&s"
+       },
+       {
+        name:"yoga mat",
+        category:"Sports",
+        price: 799,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAHCdzsUBpdlvDa1Nwo1GRGGK9-xtmTN4TTcBkhbKExQ&s=10"
+       },
+       {
+        name:"blender",
+        category:"Home",
+        price: 1999,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuwlPtzjxXQ5UMAFfVx-lYBd5At5jBbNA3TzI7g6U4ZQ&s=10"
+       },
+       {
+        name:"microwave oven",
+        category:"Home",
+        price: 4999,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTp5ek7VX0EoKHu3zO1FFCzsrthZkthWFw9IWr-_x_Zog&s=10"
+       },
+       {
+        name:"chain",
+        category:"Accessories",
+        price: 1499,
+        image:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-xhVol9DcHq9BO0PnAHTs6LEytyYHclVMlRsOvNV9tw&s=10"
+       }
     
 ];
 
 var cart = [];
+var wishlist = [];
+var currentUser = null;
+var demoSellerEmail = "seller@flashcart.demo";
+var productStorageKey = "flashcart.products.v1";
+var orderStorageKey = "flashcart.orders.v1";
+var orderStatuses = [
+    "Placed",
+    "Confirmed",
+    "Packed",
+    "Shipped",
+    "Out for delivery",
+    "Delivered",
+    "Cancelled"
+];
+
+var storedProductsValue = localStorage.getItem(productStorageKey);
+if (storedProductsValue !== null) {
+    products = JSON.parse(storedProductsValue);
+    if (!Array.isArray(products)) {
+        throw new Error("Saved product data is invalid.");
+    }
+}
+
+var productsNeedSaving = storedProductsValue === null;
+products.forEach(function(product) {
+    if (!product.sellerEmail) {
+        product.sellerEmail = demoSellerEmail;
+        productsNeedSaving = true;
+    } else {
+        product.sellerEmail = product.sellerEmail.toLowerCase();
+    }
+});
+
+var storedOrdersValue = localStorage.getItem(orderStorageKey);
+var orders = storedOrdersValue === null ? [] : JSON.parse(storedOrdersValue);
+if (!Array.isArray(orders)) {
+    throw new Error("Saved order data is invalid.");
+}
+
+function saveProducts() {
+    localStorage.setItem(productStorageKey, JSON.stringify(products));
+}
+
+function saveOrders() {
+    localStorage.setItem(orderStorageKey, JSON.stringify(orders));
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        }[character];
+    });
+}
+
+function inlineArgument(value) {
+    return escapeHTML(JSON.stringify(value));
+}
+
+if (productsNeedSaving) {
+    saveProducts();
+}
+
+// Pagination variables
+var currentPage = 1;
+
+var productsPerPage = 8;
+
+var currentProducts = products;
 
 // LOGIN: Any valid email and password of 6+ characters works.
 document.getElementById("loginForm").onsubmit = function(event) {
+
     event.preventDefault();
 
-    document.getElementById("loginPage").classList.add("hidden");
-    document.getElementById("mainPage").classList.remove("hidden");
+    currentUser = {
+        email: document.getElementById("email").value.trim().toLowerCase(),
+        role: document.getElementById("loginRole").value
+    };
 
-    showHome();
+    document.getElementById("loginPage").classList.add("hidden");
+
+    var showStorefront = function() {
+        document.getElementById("mainPage").classList.remove("hidden");
+
+        updateRoleNavigation();
+        displayProducts(products);
+
+        if (currentUser.role == "admin") {
+            showAdminDashboard();
+        } else if (currentUser.role == "seller") {
+            showSellerDashboard();
+        } else {
+            showHome();
+        }
+    };
+
+    var loginTransition = document.getElementById("loginTransition");
+    var transitionLogo = document.getElementById("transitionLogo");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+        showStorefront();
+        return;
+    }
+
+    loginTransition.classList.remove("hidden");
+    transitionLogo.onanimationend = function() {
+        loginTransition.classList.remove("is-active");
+        showStorefront();
+
+        window.setTimeout(function() {
+            loginTransition.classList.add("hidden");
+        }, 300);
+    };
+
+    window.requestAnimationFrame(function() {
+        loginTransition.classList.add("is-active");
+    });
+
 };
 
 // Display products
+// Display products with pagination
 function displayProducts(list) {
+
+    currentProducts = list;
+
+    currentPage = 1;
+
+    showProducts();
+
+}
+
+
+// Display products on the selected page
+function showProducts() {
+
     var output = "";
 
-    for (var i = 0; i < list.length; i++) {
+    // Calculate starting and ending product
+    var start = (currentPage - 1) * productsPerPage;
+
+    var end = start + productsPerPage;
+
+    // Get products for current page
+    var pageProducts = currentProducts.slice(start, end);
+
+    // Display products
+    for (var i = 0; i < pageProducts.length; i++) {
+
         output += `
             <div class="product-card">
-                <img src="${list[i].image}" alt="${list[i].name}">
-                <h3>${list[i].name}</h3>
-                <p>${list[i].category}</p>
-                <p class="price">₹${list[i].price}</p>
-                <button onclick="addToCart('${list[i].name}')">
+
+                <img src="${escapeHTML(pageProducts[i].image)}"
+                     alt="${escapeHTML(pageProducts[i].name)}">
+
+                <h3>${escapeHTML(pageProducts[i].name)}</h3>
+
+                <p>${escapeHTML(pageProducts[i].category)}</p>
+
+                <p class="price">₹${escapeHTML(pageProducts[i].price)}</p>
+
+                <button class="wishlist-button"
+                    onclick="toggleWishlist(${inlineArgument(pageProducts[i].name)})">
+
+                    ${wishlist.includes(pageProducts[i].name)
+                        ? "❤️ Remove from Wishlist"
+                        : "♡ Add to Wishlist"}
+
+                </button>
+
+                <button onclick="addToCart(${inlineArgument(pageProducts[i].name)})">
                     Add to Cart
                 </button>
+
             </div>
         `;
     }
 
-    if (list.length == 0) {
+    if (pageProducts.length == 0) {
+
         output = "<p>No products found.</p>";
+
     }
 
     document.getElementById("productList").innerHTML = output;
+
+    showPagination();
+
+}
+// Create pagination buttons
+function showPagination() {
+
+    var totalPages = Math.ceil(
+        currentProducts.length / productsPerPage
+    );
+
+    if (totalPages <= 1) {
+        document.getElementById("pagination").innerHTML = "";
+        return;
+    }
+
+    var output = "";
+
+    output += `
+        <button class="previous-page"
+            aria-label="Previous page"
+            onclick="changePage(${currentPage - 1})"
+            ${currentPage == 1 ? "disabled" : ""}>
+            &laquo; Previous
+        </button>
+    `;
+
+    for (var i = 1; i <= totalPages; i++) {
+
+        output += `
+            <button
+                class="${currentPage == i ? "active-page" : ""}"
+                aria-label="Page ${i}"
+                ${currentPage == i ? 'aria-current="page"' : ""}
+                onclick="changePage(${i})">
+
+                ${i}
+
+            </button>
+        `;
+
+    }
+
+    output += `
+        <button class="next-page"
+            aria-label="Next page"
+            onclick="changePage(${currentPage + 1})"
+            ${currentPage == totalPages || totalPages == 0 ? "disabled" : ""}>
+            Next &raquo;
+        </button>
+    `;
+
+    document.getElementById("pagination").innerHTML = output;
 }
 
-// Show all products when the website opens
-displayProducts(products);
+
+// Change page
+function changePage(page) {
+
+    var totalPages = Math.ceil(
+        currentProducts.length / productsPerPage
+    );
+
+    if (page < 1 || page > totalPages) {
+
+        return;
+
+    }
+
+    currentPage = page;
+
+    showProducts();
+
+    document.getElementById("productsSection").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
 
 // Filter by category
 function filterProducts(category) {
@@ -167,7 +473,118 @@ function sortProducts() {
     // Display sorted products
     displayProducts(products);
 }
+// Check if product exists in wishlist
+function isInWishlist(name) {
 
+    return wishlist.includes(name);
+
+}
+
+
+// Add or remove product from wishlist
+function toggleWishlist(name) {
+
+    if (isInWishlist(name)) {
+
+        wishlist = wishlist.filter(function(item) {
+            return item != name;
+        });
+
+        alert(name + " removed from wishlist!");
+
+    } else {
+
+        wishlist.push(name);
+
+        alert(name + " added to wishlist!");
+
+    }
+
+    updateWishlistCount();
+
+    displayProducts(products);
+
+}
+
+
+// Update wishlist count
+function updateWishlistCount() {
+
+    document.getElementById("wishlistCount").innerText =
+        wishlist.length;
+
+}
+
+
+// Display wishlist products
+function displayWishlist() {
+
+    var output = "";
+
+    for (var i = 0; i < wishlist.length; i++) {
+
+        var product = products.find(function(item) {
+
+            return item.name == wishlist[i];
+
+        });
+
+        if (product) {
+
+            output += `
+                <div class="product-card">
+
+                    <img src="${escapeHTML(product.image)}"
+                         alt="${escapeHTML(product.name)}">
+
+                    <h3>${escapeHTML(product.name)}</h3>
+
+                    <p>${escapeHTML(product.category)}</p>
+
+                    <p class="price">₹${escapeHTML(product.price)}</p>
+
+                    <button onclick="addToCart(${inlineArgument(product.name)})">
+                        Add to Cart
+                    </button>
+
+                    <button class="remove-wishlist-button"
+                        onclick="toggleWishlist(${inlineArgument(product.name)})">
+
+                        Remove ❤️
+
+                    </button>
+
+                </div>
+            `;
+
+        }
+
+    }
+
+    if (wishlist.length == 0) {
+
+        output = `
+            <div class="empty-message">
+                Your Wishlist is empty!
+            </div>
+        `;
+
+    }
+
+    document.getElementById("wishlistItems").innerHTML = output;
+
+}
+
+
+// Open wishlist page
+function showWishlist() {
+
+    hideContentPages();
+    document.getElementById("wishlistPage").classList.remove("hidden");
+
+    displayWishlist();
+
+}
 // Add products to cart
 function addToCart(name) {
     var found = false;
@@ -207,22 +624,22 @@ function updateCart() {
 
             output += `
                 <div class="cart-item">
-                    <img src="${product.image}" alt="${product.name}">
+                    <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}">
 
                     <div>
-                        <h3>${product.name}</h3>
+                        <h3>${escapeHTML(product.name)}</h3>
                         <p>Price: ₹${product.price}</p>
                         <p>Quantity: ${quantity}</p>
 
-                        <button onclick="changeQuantity('${product.name}', -1)">
+                        <button onclick="changeQuantity(${inlineArgument(product.name)}, -1)">
                             -
                         </button>
 
-                        <button onclick="changeQuantity('${product.name}', 1)">
+                        <button onclick="changeQuantity(${inlineArgument(product.name)}, 1)">
                             +
                         </button>
 
-                        <button onclick="removeItem('${product.name}')">
+                        <button onclick="removeItem(${inlineArgument(product.name)})">
                             Remove
                         </button>
                     </div>
@@ -271,16 +688,525 @@ function removeItem(name) {
     updateCart();
 }
 
-// Navigate between pages
-function showHome() {
-    document.getElementById("homePage").classList.remove("hidden");
-    document.getElementById("cartPage").classList.add("hidden");
+function updateRoleNavigation() {
+    var isCustomer = currentUser && currentUser.role == "customer";
+    var isAdmin = currentUser && currentUser.role == "admin";
+    var isSeller = currentUser && currentUser.role == "seller";
+
+    document.getElementById("ordersNavButton").classList.toggle("hidden", !isCustomer);
+    document.getElementById("adminNavButton").classList.toggle("hidden", !isAdmin);
+    document.getElementById("sellerNavButton").classList.toggle("hidden", !isSeller);
 }
 
+function hideContentPages() {
+    [
+        "homePage",
+        "cartPage",
+        "wishlistPage",
+        "ordersPage",
+        "adminDashboard",
+        "sellerDashboard"
+    ].forEach(function(pageId) {
+        document.getElementById(pageId).classList.add("hidden");
+    });
+}
+
+function getSellerProducts() {
+    return products.filter(function(product) {
+        return product.sellerEmail &&
+            product.sellerEmail.toLowerCase() == currentUser.email;
+    });
+}
+
+function getSellerOrders() {
+    return orders.filter(function(order) {
+        return Array.isArray(order.items) && order.items.some(function(item) {
+            return item.sellerEmail &&
+                item.sellerEmail.toLowerCase() == currentUser.email;
+        });
+    });
+}
+
+function productManagerForm(role) {
+    var sellerEmailField = role == "admin" ? `
+        <label>
+            Seller email
+            <input name="sellerEmail" type="email"
+                value="${demoSellerEmail}" placeholder="${demoSellerEmail}">
+        </label>
+    ` : "";
+
+    return `
+        <form class="dashboard-form" id="${role}ProductForm">
+            <input name="editingProductName" type="hidden" value="">
+            <label>
+                Product name
+                <input name="productName" type="text" maxlength="80" required>
+            </label>
+            <label>
+                Category
+                <select name="category" required>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Beauty">Beauty</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Home">Home</option>
+                    <option value="Sports">Sports</option>
+                </select>
+            </label>
+            <label>
+                Price (₹)
+                <input name="price" type="number" min="1" step="1" required>
+            </label>
+            <label>
+                Image URL
+                <input name="image" type="url" placeholder="https://..." required>
+            </label>
+            ${sellerEmailField}
+            <button type="submit">Add Product</button>
+            <button type="button" class="back-button cancel-edit-button hidden"
+                onclick="cancelProductEdit('${role}')">
+                Cancel edit
+            </button>
+        </form>
+    `;
+}
+
+function renderProductManager(role) {
+    var managedProducts = role == "admin" ? products : getSellerProducts();
+    var productRows = managedProducts.map(function(product) {
+        var sellerDetail = role == "admin"
+            ? `<p>Seller: ${escapeHTML(product.sellerEmail || demoSellerEmail)}</p>`
+            : "";
+
+        return `
+            <article class="managed-product">
+                <img src="${escapeHTML(product.image)}" alt="">
+                <div class="managed-product-details">
+                    <strong>${escapeHTML(product.name)}</strong>
+                    <p>${escapeHTML(product.category)} · ₹${escapeHTML(product.price)}</p>
+                    ${sellerDetail}
+                </div>
+                <div class="managed-product-actions">
+                    <button class="back-button"
+                        onclick="editManagedProduct(${inlineArgument(product.name)}, '${role}')">
+                        Edit
+                    </button>
+                    <button class="danger-button"
+                        onclick="removeManagedProduct(${inlineArgument(product.name)}, '${role}')">
+                        Remove
+                    </button>
+                </div>
+            </article>
+        `;
+    }).join("");
+
+    if (productRows.length == 0) {
+        productRows = '<p class="empty-message">No products yet. Add one above.</p>';
+    }
+
+    var container = document.getElementById(role + "Products");
+    container.innerHTML = productManagerForm(role) +
+        `<div class="managed-products">${productRows}</div>`;
+    document.getElementById(role + "ProductForm").onsubmit = function(event) {
+        addManagedProduct(event, role);
+    };
+}
+
+function addManagedProduct(event, role) {
+    event.preventDefault();
+
+    if (!currentUser || currentUser.role != role) {
+        alert("You do not have permission to manage these products.");
+        return;
+    }
+
+    var form = event.currentTarget;
+    var name = form.elements.productName.value.trim();
+    var category = form.elements.category.value;
+    var price = Number(form.elements.price.value);
+    var image = form.elements.image.value.trim();
+    var editingName = form.elements.editingProductName.value;
+    var existingProduct = editingName ? products.find(function(product) {
+        return product.name == editingName;
+    }) : null;
+
+    if (!name || !Number.isFinite(price) || price <= 0) {
+        alert("Enter a product name and a valid price.");
+        return;
+    }
+
+    if (products.some(function(product) {
+        return product.name.toLowerCase() == name.toLowerCase() &&
+            product.name != editingName;
+    })) {
+        alert("A product with that name already exists.");
+        return;
+    }
+
+    if (editingName && (!existingProduct ||
+        (role == "seller" && existingProduct.sellerEmail != currentUser.email))) {
+        alert("That product is not available in your dashboard.");
+        return;
+    }
+
+    var imageURL;
+    try {
+        imageURL = new URL(image);
+    } catch (error) {
+        alert("Enter a valid product image URL.");
+        return;
+    }
+
+    if (imageURL.protocol != "https:" && imageURL.protocol != "http:") {
+        alert("Product images must use an HTTP or HTTPS URL.");
+        return;
+    }
+
+    var sellerEmail = role == "seller"
+        ? currentUser.email
+        : (form.elements.sellerEmail.value.trim().toLowerCase() || demoSellerEmail);
+
+    if (existingProduct) {
+        existingProduct.category = category;
+        existingProduct.price = price;
+        existingProduct.image = imageURL.href;
+        existingProduct.sellerEmail = sellerEmail;
+    } else {
+        products.push({
+            name: name,
+            category: category,
+            price: price,
+            image: imageURL.href,
+            sellerEmail: sellerEmail
+        });
+    }
+
+    saveProducts();
+    updateCart();
+    renderProductManager(role);
+    displayProducts(products);
+
+    if (role == "admin") {
+        renderAdminMetrics();
+    } else {
+        renderSellerMetrics();
+    }
+}
+
+function editManagedProduct(name, role) {
+    if (!currentUser || currentUser.role != role) {
+        alert("You do not have permission to manage these products.");
+        return;
+    }
+
+    var product = products.find(function(item) {
+        return item.name == name;
+    });
+
+    if (!product || (role == "seller" && product.sellerEmail != currentUser.email)) {
+        alert("That product is not available in your dashboard.");
+        return;
+    }
+
+    var form = document.getElementById(role + "ProductForm");
+    form.elements.editingProductName.value = product.name;
+    form.elements.productName.value = product.name;
+    form.elements.productName.readOnly = true;
+    form.elements.category.value = product.category;
+    form.elements.price.value = product.price;
+    form.elements.image.value = product.image;
+    if (role == "admin") {
+        form.elements.sellerEmail.value = product.sellerEmail;
+    }
+
+    form.querySelector('button[type="submit"]').textContent = "Save Changes";
+    form.querySelector(".cancel-edit-button").classList.remove("hidden");
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function cancelProductEdit(role) {
+    renderProductManager(role);
+}
+
+function removeManagedProduct(name, role) {
+    if (!currentUser || currentUser.role != role) {
+        alert("You do not have permission to manage these products.");
+        return;
+    }
+
+    var product = products.find(function(item) {
+        return item.name == name;
+    });
+
+    if (!product || (role == "seller" && product.sellerEmail != currentUser.email)) {
+        alert("That product is not available in your dashboard.");
+        return;
+    }
+
+    products = products.filter(function(item) {
+        return item.name != name;
+    });
+    cart = cart.filter(function(item) {
+        return item.name != name;
+    });
+    wishlist = wishlist.filter(function(item) {
+        return item != name;
+    });
+
+    saveProducts();
+    updateCart();
+    updateWishlistCount();
+    displayProducts(products);
+    renderProductManager(role);
+
+    if (role == "admin") {
+        renderAdminMetrics();
+    } else {
+        renderSellerMetrics();
+    }
+}
+
+function dashboardMetric(label, value) {
+    return `
+        <div class="metric-card">
+            <span>${escapeHTML(label)}</span>
+            <strong>${escapeHTML(value)}</strong>
+        </div>
+    `;
+}
+
+function renderAdminMetrics() {
+    var openOrders = orders.filter(function(order) {
+        return order.status != "Delivered" && order.status != "Cancelled";
+    }).length;
+    var revenue = orders.reduce(function(total, order) {
+        return total + (order.status == "Cancelled" ? 0 : Number(order.total) || 0);
+    }, 0);
+
+    document.getElementById("adminMetrics").innerHTML =
+        dashboardMetric("Products", products.length) +
+        dashboardMetric("All orders", orders.length) +
+        dashboardMetric("Open orders", openOrders) +
+        dashboardMetric("Demo revenue", "₹" + revenue.toLocaleString("en-IN"));
+}
+
+function renderSellerMetrics() {
+    var sellerProducts = getSellerProducts();
+    var sellerOrders = getSellerOrders();
+    var openOrders = sellerOrders.filter(function(order) {
+        return order.status != "Delivered" && order.status != "Cancelled";
+    }).length;
+
+    document.getElementById("sellerMetrics").innerHTML =
+        dashboardMetric("Your products", sellerProducts.length) +
+        dashboardMetric("Orders containing your products", sellerOrders.length) +
+        dashboardMetric("Open orders", openOrders);
+}
+
+function renderAdminDashboard() {
+    renderAdminMetrics();
+    renderProductManager("admin");
+    renderOrderManager("admin");
+}
+
+function renderSellerDashboard() {
+    renderSellerMetrics();
+    renderProductManager("seller");
+    renderOrderManager("seller");
+}
+
+function renderOrderManager(role) {
+    var visibleOrders = role == "admin" ? orders : getSellerOrders();
+    var output = visibleOrders.map(function(order) {
+        var items = role == "admin"
+            ? order.items
+            : order.items.filter(function(item) {
+                return item.sellerEmail &&
+                    item.sellerEmail.toLowerCase() == currentUser.email;
+            });
+        var canUpdate = role == "admin" || order.items.every(function(item) {
+            return item.sellerEmail &&
+                item.sellerEmail.toLowerCase() == currentUser.email;
+        });
+        var orderItems = items.map(function(item) {
+            return `<li>${escapeHTML(item.name)} × ${escapeHTML(item.quantity)} — ₹${escapeHTML(item.price * item.quantity)}</li>`;
+        }).join("");
+        var statusOptions = orderStatuses.map(function(status) {
+            return `<option value="${escapeHTML(status)}" ${order.status == status ? "selected" : ""}>${escapeHTML(status)}</option>`;
+        }).join("");
+        var statusControl = canUpdate ? `
+            <label class="order-status-form">
+                Update status
+                <select aria-label="Update order status"
+                    onchange="updateOrderStatus(${inlineArgument(order.id)}, this.value)">
+                    ${statusOptions}
+                </select>
+            </label>
+        ` : '<p class="demo-notice">Only the admin can update a mixed-seller order.</p>';
+
+        return `
+            <article class="order-card">
+                <div class="order-card-header">
+                    <div>
+                        <h3>${escapeHTML(order.id)}</h3>
+                        <p>Customer: ${escapeHTML(order.customerEmail)}</p>
+                    </div>
+                    <strong>${escapeHTML(order.status)}</strong>
+                </div>
+                <ul class="order-items">${orderItems}</ul>
+                <p>Total: ₹${escapeHTML(order.total)}</p>
+                ${statusControl}
+            </article>
+        `;
+    }).join("");
+
+    if (!output) {
+        output = '<p class="empty-message">No orders to show yet.</p>';
+    }
+
+    document.getElementById(role + "Orders").innerHTML = output;
+}
+
+function updateOrderStatus(orderId, status) {
+    if (!currentUser || (currentUser.role != "admin" && currentUser.role != "seller")) {
+        alert("You do not have permission to update orders.");
+        return;
+    }
+
+    if (orderStatuses.indexOf(status) == -1) {
+        alert("Choose a valid order status.");
+        return;
+    }
+
+    var order = orders.find(function(item) {
+        return item.id == orderId;
+    });
+
+    if (!order) {
+        alert("That order could not be found.");
+        return;
+    }
+
+    if (currentUser.role == "seller") {
+        var sellerOwnsAllItems = Array.isArray(order.items) && order.items.every(function(item) {
+            return item.sellerEmail &&
+                item.sellerEmail.toLowerCase() == currentUser.email;
+        });
+
+        if (!sellerOwnsAllItems) {
+            alert("Only the admin can update a mixed-seller order.");
+            return;
+        }
+    }
+
+    if (order.status == status) {
+        return;
+    }
+
+    order.status = status;
+    order.history = Array.isArray(order.history) ? order.history : [];
+    order.history.push({
+        status: status,
+        updatedAt: new Date().toISOString(),
+        updatedBy: currentUser.email
+    });
+    saveOrders();
+
+    renderOrderManager("admin");
+    if (currentUser.role == "seller") {
+        renderOrderManager("seller");
+        renderSellerMetrics();
+    } else {
+        renderAdminMetrics();
+    }
+}
+
+function renderCustomerOrders() {
+    var customerOrders = orders.filter(function(order) {
+        return order.customerEmail == currentUser.email;
+    });
+    var output = customerOrders.map(function(order) {
+        var items = order.items.map(function(item) {
+            return `<li>${escapeHTML(item.name)} × ${escapeHTML(item.quantity)} — ₹${escapeHTML(item.price * item.quantity)}</li>`;
+        }).join("");
+        var history = (Array.isArray(order.history) ? order.history : []).map(function(entry) {
+            return `
+                <li>
+                    <strong>${escapeHTML(entry.status)}</strong>
+                    <time datetime="${escapeHTML(entry.updatedAt)}">${escapeHTML(new Date(entry.updatedAt).toLocaleString())}</time>
+                </li>
+            `;
+        }).join("");
+
+        return `
+            <article class="order-card">
+                <div class="order-card-header">
+                    <div>
+                        <h3>${escapeHTML(order.id)}</h3>
+                        <p>Placed ${escapeHTML(new Date(order.createdAt).toLocaleString())}</p>
+                    </div>
+                    <strong>${escapeHTML(order.status)}</strong>
+                </div>
+                <ul class="order-items">${items}</ul>
+                <p>Total: ₹${escapeHTML(order.total)}</p>
+                <h4>Tracking history</h4>
+                <ol class="tracking-history">${history}</ol>
+            </article>
+        `;
+    }).join("");
+
+    if (!output) {
+        output = '<p class="empty-message">You have no orders yet.</p>';
+    }
+
+    document.getElementById("myOrders").innerHTML = output;
+}
+
+// Navigate between pages
+function showHome() {
+
+    hideContentPages();
+    document.getElementById("homePage").classList.remove("hidden");
+
+}
 function showCart() {
-    document.getElementById("homePage").classList.add("hidden");
+    hideContentPages();
     document.getElementById("cartPage").classList.remove("hidden");
     updateCart();
+}
+
+function showOrders() {
+    if (!currentUser || currentUser.role != "customer") {
+        alert("Order tracking is available from a customer demo login.");
+        return;
+    }
+
+    hideContentPages();
+    document.getElementById("ordersPage").classList.remove("hidden");
+    renderCustomerOrders();
+}
+
+function showAdminDashboard() {
+    if (!currentUser || currentUser.role != "admin") {
+        alert("Admin demo access is required.");
+        return;
+    }
+
+    hideContentPages();
+    document.getElementById("adminDashboard").classList.remove("hidden");
+    renderAdminDashboard();
+}
+
+function showSellerDashboard() {
+    if (!currentUser || currentUser.role != "seller") {
+        alert("Seller demo access is required.");
+        return;
+    }
+
+    hideContentPages();
+    document.getElementById("sellerDashboard").classList.remove("hidden");
+    renderSellerDashboard();
 }
 
 function goToProducts() {
@@ -293,18 +1219,75 @@ function goToProducts() {
 function checkout() {
     if (cart.length == 0) {
         alert("Your cart is empty!");
-    } else {
-        alert("Order placed successfully! (Demo only)");
+        return;
+    }
+
+    if (!currentUser || currentUser.role != "customer") {
+        alert("Place orders from a customer demo login.");
+        return;
+    }
+
+    var orderItems = cart.map(function(cartItem) {
+        var product = products.find(function(item) {
+            return item.name == cartItem.name;
+        });
+
+        if (!product) {
+            return null;
+        }
+
+        return {
+            name: product.name,
+            category: product.category,
+            price: product.price,
+            image: product.image,
+            quantity: cartItem.quantity,
+            sellerEmail: product.sellerEmail
+        };
+    }).filter(function(item) {
+        return item !== null;
+    });
+
+    if (orderItems.length == 0) {
+        alert("The products in your cart are no longer available.");
         cart = [];
         updateCart();
-        showHome();
+        return;
     }
+
+    var createdAt = new Date().toISOString();
+    var order = {
+        id: "FC-" + Date.now().toString(36).toUpperCase() + "-" +
+            Math.random().toString(36).slice(2, 6).toUpperCase(),
+        customerEmail: currentUser.email,
+        createdAt: createdAt,
+        status: "Placed",
+        history: [{
+            status: "Placed",
+            updatedAt: createdAt,
+            updatedBy: currentUser.email
+        }],
+        items: orderItems,
+        total: orderItems.reduce(function(total, item) {
+            return total + item.price * item.quantity;
+        }, 0)
+    };
+
+    orders.unshift(order);
+    saveOrders();
+    cart = [];
+    updateCart();
+    alert("Order placed! Track order " + order.id + " in My Orders.");
+    showOrders();
 }
 
 // Logout
 function logout() {
+    currentUser = null;
     document.getElementById("mainPage").classList.add("hidden");
     document.getElementById("loginPage").classList.remove("hidden");
+    updateRoleNavigation();
+    hideContentPages();
 
     document.getElementById("loginForm").reset();
 

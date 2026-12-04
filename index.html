@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Flash Cart</title>
+    <title>FlashCart</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,10 +12,20 @@
     <!-- Login Page -->
     <div id="loginPage" class="login-page">
         <div class="login-box">
-            <h1>Flash <span>Cart</span></h1>
+            <div class="login-logo-wrap">
+                <img class="login-logo" src="logo2.jpeg" alt="FlashCart logo" width="132" height="132">
+            </div>
+            <h1>Flash<span>Cart</span></h1>
             <p>Your Favourite Shopping Destination</p>
 
             <form id="loginForm">
+                <label for="loginRole">Demo role</label>
+                <select id="loginRole" required>
+                    <option value="customer">Customer</option>
+                    <option value="admin">Admin</option>
+                    <option value="seller">Seller</option>
+                </select>
+
                 <label>Email Address</label>
                 <input type="email" id="email" placeholder="Enter your email" required>
 
@@ -25,9 +35,19 @@
                        minlength="6" required>
 
                 <button type="submit">Login</button>
+                <p class="demo-notice login-demo-note">
+                    Demo only: role selection is not secure authentication.
+                    Sample seller: seller@flashcart.demo
+                </p>
             </form>
 
-            <p class="small-text">Demo website for college project</p>
+    
+        </div>
+    </div>
+
+    <div id="loginTransition" class="login-transition hidden" aria-hidden="true">
+        <div class="transition-logo-wrap">
+            <img id="transitionLogo" class="transition-logo" src="logo2.jpeg" alt="">
         </div>
     </div>
 
@@ -35,13 +55,21 @@
     <div id="mainPage" class="hidden">
 
         <header>
-            <img src="logo.png" alt="Flash Cart Logo" width="50" height="50">
-            <h2>Flash <span>Cart</span></h2>
+            <span class="logo-glow">
+                <img class="brand-logo" src="logo2.jpeg" alt="Flash Cart Logo" width="50" height="50">
+            </span>
+            <h1 ><span>FlashCart</span></h1>
 
             <div>
                 <button onclick="showHome()">Home</button>
                 <button onclick="showCart()">Cart 🛒 (<span id="cartCount">0</span>)</button>
+                <button id="ordersNavButton" class="hidden" onclick="showOrders()">My Orders</button>
+                <button id="adminNavButton" class="hidden" onclick="showAdminDashboard()">Admin Dashboard</button>
+                <button id="sellerNavButton" class="hidden" onclick="showSellerDashboard()">Seller Dashboard</button>
                 <button onclick="logout()">Logout</button>
+                <button onclick="showWishlist()">
+                   Wishlist ❤️ (<span id="wishlistCount">0</span>)
+                </button>
             </div>
         </header>
 
@@ -73,19 +101,22 @@
 
             <section class="section" id="productsSection">
                 <h2 id="productTitle">Our Products</h2>
-                <select id="sortBox" onchange="sortProducts()">
-    <option value="default"></option>
+                <select id="sortBox" onchange="sortProducts()" >
+    <option value="default">recommend</option>
     <option value="low">Price: Low to High</option>
     <option value="high">Price: High to Low</option>
     <option value="az">Name: A to Z</option>
     <option value="za">Name: Z to A</option>
 </select>
-<br><br>
                 <input type="text" id="searchBox"
                        placeholder="Search products..."
                        oninput="searchProducts()">
 
                 <div id="productList" class="product-list"></div>
+                <!-- Pagination -->
+              <div id="pagination" class="pagination"></div>
+            </section>
+        </div>
 
 
         <!-- Shopping Cart -->
@@ -100,11 +131,63 @@
                 <button class="back-button" onclick="showHome()">Continue Shopping</button>
             </div>
         </div>
+        <!-- Wishlist Page -->
+<div id="wishlistPage" class="section hidden">
+
+    <h1>My Wishlist ❤️</h1>
+
+    <p>Your favourite products are saved here.</p>
+
+    <div id="wishlistItems" class="product-list"></div>
+
+    <button onclick="showHome()">
+        Continue Shopping
+    </button>
+
+</div>
+
+        <div id="ordersPage" class="section hidden">
+            <h1>My Orders &amp; Tracking</h1>
+            <p class="demo-notice">Order updates are stored in this browser for this demo.</p>
+            <div id="myOrders"></div>
+            <button class="back-button" onclick="showHome()">Continue Shopping</button>
+        </div>
+
+        <div id="adminDashboard" class="section dashboard-page hidden">
+            <h1>Admin Dashboard</h1>
+            <p class="demo-notice">Demo dashboard only. Role selection is not secure authentication.</p>
+            <div id="adminMetrics" class="dashboard-metrics"></div>
+            <section class="dashboard-panel">
+                <h2>Manage Products</h2>
+                <div id="adminProducts"></div>
+            </section>
+            <section class="dashboard-panel">
+                <h2>Manage All Orders</h2>
+                <div id="adminOrders"></div>
+            </section>
+        </div>
+
+        <div id="sellerDashboard" class="section dashboard-page hidden">
+            <h1>Seller Dashboard</h1>
+            <p class="demo-notice">Manage products and orders associated with your login email.</p>
+            <div id="sellerMetrics" class="dashboard-metrics"></div>
+            <section class="dashboard-panel">
+                <h2>Manage Your Products</h2>
+                <div id="sellerProducts"></div>
+            </section>
+            <section class="dashboard-panel">
+                <h2>Your Orders</h2>
+                <div id="sellerOrders"></div>
+            </section>
+        </div>
 
         <footer>
-            <h2>Flash Cart</h2>
+            <h2>FlashCart</h2>
             <p>Making shopping simple and enjoyable.</p>
-            
+            <p>Contact us at info@flashcart.com</p>
+            <p>Phone: 2336879048</p>
+            <p>phone: 4556798304</p>
+            <p>Thank you for visit us</p>
         </footer>
 
     </div>

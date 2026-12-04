@@ -31,12 +31,28 @@ button:hover {
 /* Login Page */
 
 .login-page {
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: linear-gradient(135deg, #080808, #292316);
+}
+
+.login-page::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -30%;
+    left: -15%;
+    width: min(70vw, 600px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d5b36a2b 0%, #d5b36a00 70%);
+    animation: loginGlow 9s ease-in-out infinite alternate;
 }
 
 .login-box {
@@ -48,6 +64,219 @@ button:hover {
     border-radius: 12px;
     text-align: center;
     box-shadow: 0 10px 30px #0006;
+    animation: loginCardEnter 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.login-logo-wrap {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 16px;
+    place-items: center;
+}
+
+.login-logo-wrap::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d5b36a8c 0%, #d5b36a00 72%);
+    filter: blur(12px);
+    opacity: 0.35;
+    animation: loginLogoGlow 2.4s ease-in-out 650ms infinite alternate;
+}
+
+.login-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: loginLogoReveal 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.login-box h1,
+.login-box > p,
+.login-box form {
+    animation: loginContentEnter 550ms ease-out both;
+}
+
+.login-box h1 {
+    animation-delay: 420ms;
+}
+
+.login-box > p {
+    animation-delay: 520ms;
+}
+
+.login-box form {
+    animation-delay: 680ms;
+}
+
+@keyframes loginLogoReveal {
+    from {
+        opacity: 0;
+        filter: brightness(0.7);
+        transform: translateY(12px) scale(0.78);
+    }
+
+    70% {
+        opacity: 1;
+        filter: brightness(1.18) drop-shadow(0 0 14px #d5b36a99);
+        transform: translateY(0) scale(1.04);
+    }
+
+    to {
+        opacity: 1;
+        filter: brightness(1);
+        transform: scale(1);
+    }
+}
+
+@keyframes loginLogoGlow {
+    from {
+        opacity: 0.25;
+        transform: scale(0.82);
+    }
+
+    to {
+        opacity: 0.8;
+        transform: scale(1.12);
+    }
+}
+
+@keyframes loginCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes loginContentEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes loginGlow {
+    from {
+        transform: translate(0, 0) scale(0.9);
+    }
+
+    to {
+        transform: translate(18vw, 12vh) scale(1.1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-page::before,
+    .login-box,
+    .login-box h1,
+    .login-box > p,
+    .login-box form,
+    .login-logo-wrap::before,
+    .login-logo,
+    .logo-glow::before,
+    .brand-logo,
+    .transition-logo-wrap::before,
+    .transition-logo {
+        animation: none;
+    }
+
+    .login-transition {
+        transition: none;
+    }
+}
+
+.login-transition {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle, #352b19 0%, #11100d 48%, #080808 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.login-transition.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.transition-logo-wrap {
+    position: relative;
+    display: grid;
+    width: min(78vw, 360px);
+    aspect-ratio: 1;
+    place-items: center;
+}
+
+.transition-logo-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d5b36a80 0%, #d5b36a00 70%);
+    filter: blur(24px);
+    animation: transitionLogoGlow 1.25s ease-in-out both;
+}
+
+.transition-logo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: transitionLogoReveal 1.25s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes transitionLogoReveal {
+    from {
+        opacity: 0;
+        filter: brightness(0.7);
+        transform: scale(0.55) rotate(-8deg);
+    }
+
+    65% {
+        opacity: 1;
+        filter: brightness(1.2) drop-shadow(0 0 20px #d5b36aaa);
+        transform: scale(1.06) rotate(2deg);
+    }
+
+    to {
+        opacity: 1;
+        filter: brightness(1);
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes transitionLogoGlow {
+    from {
+        opacity: 0.3;
+        transform: scale(0.75);
+    }
+
+    to {
+        opacity: 0.9;
+        transform: scale(1.1);
+    }
 }
 
 .login-box h1 {
@@ -70,7 +299,8 @@ button:hover {
     margin: 15px 0 7px;
 }
 
-.login-box input {
+.login-box input,
+.login-box select {
     width: 100%;
     padding: 12px;
     border: 1px solid #555044;
@@ -89,6 +319,17 @@ button:hover {
     font-size: 12px;
 }
 
+.login-demo-note {
+    margin: 15px 0 0 !important;
+    text-align: center;
+}
+
+.demo-notice {
+    color: #c7c0b1;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 /* Header */
 
 header {
@@ -99,6 +340,83 @@ header {
     align-items: center;
     gap: 15px;
     border-bottom: 1px solid #57482c;
+}
+
+.logo-glow {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    place-items: center;
+}
+
+.logo-glow::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #d5b36a8c 0%, #d5b36a00 72%);
+    filter: blur(7px);
+    opacity: 0.45;
+    animation: logoHaloPulse 2.8s ease-in-out infinite alternate;
+}
+
+.brand-logo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: logoArrival 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both,
+        logoImagePulse 2.8s ease-in-out 850ms infinite alternate;
+}
+
+@keyframes logoArrival {
+    from {
+        opacity: 0;
+        filter: brightness(0.65);
+        transform: scale(0.5) rotate(-12deg);
+    }
+
+    70% {
+        opacity: 1;
+        filter: brightness(1.2) drop-shadow(0 0 12px #d5b36a99);
+        transform: scale(1.12) rotate(3deg);
+    }
+
+    to {
+        opacity: 1;
+        filter: brightness(1);
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes logoHaloPulse {
+    from {
+        opacity: 0.3;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 0.8;
+        transform: scale(1.12);
+    }
+}
+
+@keyframes logoImagePulse {
+    from {
+        filter: brightness(1);
+        transform: scale(0.98);
+    }
+
+    to {
+        filter: brightness(1.16);
+        transform: scale(1.03);
+    }
 }
 
 header h2, footer h2 {
@@ -143,6 +461,10 @@ header button {
     color: #f0d99e;
 }
 
+#productsSection #productTitle {
+    margin-bottom: 8px;
+}
+
 .categories {
     display: flex;
     flex-wrap: wrap;
@@ -166,8 +488,27 @@ header button {
     max-width: 400px;
     padding: 12px;
     margin-bottom: 20px;
-    border: 1px solid #655638;
+    border: 1px solid #3d2a03;
+    color:white;
+    background: #201f1a;
     border-radius: 5px;
+}
+
+#sortBox {
+    display: block;
+    margin: 0 0 8px auto;
+    padding: 12px 15px;
+    background: #201f1a;
+    color: rgb(248, 244, 244);
+    border: 1px solid #665638;
+    border-radius: 8px;
+    cursor: pointer;
+    outline: none;
+}
+
+#sortBox option {
+    background: #201f1a;
+    color: white;
 }
 
 /* Product Cards */
@@ -269,6 +610,200 @@ header button {
     border-radius: 8px;
 }
 
+.dashboard-page > h1,
+#ordersPage > h1 {
+    color: #f0d99e;
+}
+
+.dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.metric-card,
+.dashboard-panel,
+.order-card {
+    background: #201f1a;
+    border: 1px solid #55472e;
+    border-radius: 10px;
+}
+
+.metric-card {
+    padding: 18px;
+}
+
+.metric-card span {
+    display: block;
+    color: #c7c0b1;
+    font-size: 14px;
+}
+
+.metric-card strong {
+    display: block;
+    margin-top: 8px;
+    color: #f0d99e;
+    font-size: 24px;
+}
+
+.dashboard-panel {
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.dashboard-panel h2 {
+    margin-top: 0;
+}
+
+.dashboard-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.dashboard-form label {
+    display: grid;
+    gap: 6px;
+    color: #ddd3bf;
+}
+
+.dashboard-form input,
+.dashboard-form select,
+.order-status-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid #665638;
+    border-radius: 6px;
+    background: #11110f;
+    color: white;
+}
+
+.dashboard-form button {
+    min-height: 42px;
+}
+
+.managed-products {
+    display: grid;
+    gap: 10px;
+}
+
+.managed-product,
+.order-card-header,
+.order-status-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.managed-product {
+    padding: 12px;
+    background: #171611;
+    border: 1px solid #39352c;
+    border-radius: 8px;
+}
+
+.managed-product img {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: white;
+    border-radius: 5px;
+}
+
+.managed-product-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.managed-product p {
+    margin: 4px 0;
+    color: #c7c0b1;
+}
+
+.danger-button {
+    background: #642f2a;
+    color: white;
+}
+
+.danger-button:hover {
+    background: #813d35;
+}
+
+.order-card {
+    padding: 18px;
+    margin: 14px 0;
+}
+
+.order-card h3 {
+    margin: 0 0 8px;
+    color: #f0d99e;
+}
+
+.order-card p {
+    margin: 6px 0;
+    color: #d3ccbd;
+}
+
+.order-items {
+    margin: 12px 0;
+    padding-left: 20px;
+    color: #c7c0b1;
+}
+
+.order-status-form {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.order-status-form select {
+    width: auto;
+    min-width: 180px;
+}
+
+.tracking-history {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.tracking-history li {
+    position: relative;
+    padding: 0 0 16px 22px;
+    border-left: 2px solid #665638;
+}
+
+.tracking-history li:last-child {
+    border-left-color: transparent;
+}
+
+.tracking-history li::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d5b36a;
+    box-shadow: 0 0 8px #d5b36a88;
+}
+
+.tracking-history time {
+    display: block;
+    margin-top: 4px;
+    color: #a9a18f;
+    font-size: 13px;
+}
+
 /* Footer */
 
 footer {
@@ -310,6 +845,18 @@ footer {
         grid-template-columns: 1fr;
     }
 
+    @media (max-width: 520px) {
+        .managed-product,
+        .order-card-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .order-status-form select {
+            width: 100%;
+        }
+    }
+
     .login-box {
         padding: 25px 20px;
     }
@@ -317,18 +864,144 @@ footer {
     .banner {
         padding: 30px 20px;
     }
-    #sortBox {
-    padding: 12px 15px;
-    background: #201f1a;
-    color: rgb(248, 244, 244);
-    border: 1px solid #665638;
-    border-radius: 8px;
-    cursor: pointer;
-    outline: none;
 }
 
-#sortBox option {
-    background: #201f1a;
-    color: white;
+/* Wishlist Button */
+
+.wishlist-button {
+
+    width: 100%;
+
+    margin-top: 10px;
+
+    background: #29251d;
+
+    color: #d5b36a;
+
+    border: 1px solid #d5b36a;
+
 }
+
+.wishlist-button:hover {
+
+    background: #d5b36a;
+
+    color: black;
+
+}
+
+
+/* Remove Wishlist Button */
+
+.remove-wishlist-button {
+
+    width: 100%;
+
+    margin-top: 10px;
+
+    background: #4a2525;
+
+    color: white;
+
+}
+
+.remove-wishlist-button:hover {
+
+    background: #713535;
+
+    color: white;
+
+}
+
+
+/* Wishlist Page */
+
+#wishlistPage h1 {
+
+    color: #f0d99e;
+
+}
+
+#wishlistPage p {
+
+    color: #c7c0b1;
+
+}
+/* Pagination Styling */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 32px auto 12px;
+    padding: 12px;
+    background: #171611;
+    border: 1px solid #55472e;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px #0004;
+    flex-wrap: wrap;
+}
+
+/* Pagination Buttons */
+
+.pagination button {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 9px 13px;
+    background: #201f1a;
+    color: #e4d4ad;
+    border: 1px solid #55472e;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease,
+        border-color 0.18s ease, transform 0.18s ease;
+}
+
+/* Active Page */
+
+.pagination button.active-page {
+    background: #d5b36a;
+    color: #17140e;
+    border-color: #f0d99e;
+    box-shadow: 0 3px 10px #d5b36a55;
+}
+
+/* Hover */
+
+.pagination button:hover:not(:disabled) {
+    background: #f0d99e;
+    color: #17140e;
+    border-color: #f0d99e;
+    transform: translateY(-2px);
+}
+
+/* Disabled Buttons */
+
+.pagination button:disabled {
+    color: #8b8068;
+    border-color: #39352c;
+    background: #1b1a16;
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.pagination button:focus-visible {
+    outline: 2px solid #f0d99e;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .pagination {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .pagination button {
+        min-width: 38px;
+        min-height: 38px;
+        padding: 8px 10px;
+    }
 }
