@@ -813,3 +813,32 @@ main{
         0 20px 80px rgba(232,201,176,0.25);
     transform: scale(1.01);
 }
+
+.card{
+    position: relative;
+}
+
+.card-heart{
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.card-heart:hover{
+    transform: scale(1.15);
+}
+
+.card-heart.on{
+    color: #ff7b7b;
+    border-color: rgba(255,123,123,0.6);
+    background: rgba(255,123,123,0.15);
+}

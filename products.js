@@ -9,6 +9,7 @@ categories.forEach(function(c){
 const visible=selected==="All" ? products : products.filter(function(p) { return p.category===selected;});
 
 const grid=document.getElementById("product-grid");
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
 
 visible.forEach(function(p){
     let stockText = "";
@@ -22,9 +23,11 @@ visible.forEach(function(p){
         stockText="Only "+p.stock+" left!!!";
         stockClass="low";
     }
+    const saved = wishlist.includes(p.id);
 
     grid.innerHTML +=`
         <div class="card">
+            <button class="card-heart ${saved ? "on" : ""}" data-id="${p.id}" title="Add to wishlist">${saved ? "♥" : "♡"}</button>
             <div class="card-img"><a href="product.html?id=${p.id}"><img src="${p.image}" alt="${p.name}"></a></div>
             <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
             <p class="price">₹${p.price}</p>
@@ -124,3 +127,24 @@ for(const id in cart){
 }
 updateCartButton();
 
+grid.addEventListener("click", function(e){
+    if(!e.target.classList.contains("card-heart")){
+        return;
+    }
+
+    const id = Number(e.target.dataset.id);
+
+    if(wishlist.includes(id)){
+        wishlist = wishlist.filter(function(x){
+            return x !== id;
+        });
+    }else{
+        wishlist.push(id);
+    }
+
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+
+    const saved = wishlist.includes(id);
+    e.target.textContent = saved ? "♥" : "♡";
+    e.target.classList.toggle("on", saved);
+});
