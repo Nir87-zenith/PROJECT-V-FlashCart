@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashCart - Create Account</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #eef1f6;
+    color: #1b2a4a;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 30px auto;
+    background: #fff;
+    border: 2px solid #3a7bd5;
+    border-radius: 12px;
+    padding: 28px 32px;
+    animation: borderColorChange 4s infinite linear;
+  }
+
+  @keyframes borderColorChange{
+    0% { border-color: orange; }
+    50% { border-color: aquamarine; }
+    100% { border-color: orange; }
+  }
+  .brand { text-align: center; }
+  .brand h1 { margin: 6px 0 2px; letter-spacing: 1px; color: #1b2a4a; }
+  .brand p { margin: 0 0 18px; color: #555; font-size: 14px; }
+  h2 {
+    font-size: 18px;
+    color: #1b2a4a;
+    border-bottom: 2px solid #f5a623;
+    padding-bottom: 6px;
+    margin: 26px 0 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #9aa5b8;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+  input:focus, select:focus { outline: none; border-color: #f5a623; box-shadow: 0 0 0 2px #fde7b8; }
+  .error { color: #c0392b; font-size: 12px; min-height: 14px; margin-top: 3px; }
+  button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 13px;
+    background: #f5a623;
+    color: #1b2a4a;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover { background: #e0931a; }
+  .output {
+    display: none;
+    margin-top: 26px;
+    background: #1b2a4a;
+    color: #fff;
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .output h3 { margin: 0 0 12px; color: #f5a623; }
+  .output dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 0; font-size: 14px; }
+  .output dt { color: #f5a623; font-weight: bold; }
+  .output dd { margin: 0; word-break: break-word; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrap { margin: 12px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <h1>FLASHCART</h1>
+    <p>Everything you need, in one cart</p>
+  </div>
+
+  <form id="signupForm" novalidate>
+    <h2>Account</h2>
+    <div class="grid">
+      <div class="full">
+        <label for="fullName">Full name</label>
+        <input id="fullName" type="text" placeholder="Your full name">
+        <div class="error" data-for="fullName"></div>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com">
+        <div class="error" data-for="email"></div>
+      </div>
+      <div>
+        <label for="phone">Mobile number</label>
+        <input id="phone" type="tel" placeholder="10-digit number">
+        <div class="error" data-for="phone"></div>
+      </div>
+      <div class="full">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 6 characters">
+        <div class="error" data-for="password"></div>
+      </div>
+    </div>
+
+    <h2>Address Details</h2>
+    <div class="grid">
+      <div class="full">
+        <label for="street">Street address</label>
+        <input id="street" type="text" placeholder="House no., street name">
+        <div class="error" data-for="street"></div>
+      </div>
+      <div class="full">
+        <label for="landmark">Apartment / Landmark (optional)</label>
+        <input id="landmark" type="text" placeholder="Apartment, landmark">
+      </div>
+      <div>
+        <label for="city">City</label>
+        <input id="city" type="text">
+        <div class="error" data-for="city"></div>
+      </div>
+      <div>
+        <label for="state">State / Province</label>
+        <input id="state" type="text">
+        <div class="error" data-for="state"></div>
+      </div>
+      <div>
+        <label for="postal">Postal / ZIP code</label>
+        <input id="postal" type="text">
+        <div class="error" data-for="postal"></div>
+      </div>
+      <div>
+        <label for="country">Country</label>
+        <select id="country">
+          <option value="">Select country</option>
+          <option>India</option>
+          <option>United States</option>
+          <option>United Kingdom</option>
+          <option>Canada</option>
+          <option>Australia</option>
+          <option>Other</option>
+        </select>
+        <div class="error" data-for="country"></div>
+      </div>
+    </div>
+
+    <h2>Work Details</h2>
+    <div class="grid">
+      <div class="full">
+        <label for="employer">Company / Employer</label>
+        <input id="employer" type="text">
+        <div class="error" data-for="employer"></div>
+      </div>
+      <div>
+        <label for="jobTitle">Job title</label>
+        <input id="jobTitle" type="text">
+        <div class="error" data-for="jobTitle"></div>
+      </div>
+      <div>
+        <label for="department">Department</label>
+        <input id="department" type="text">
+      </div>
+      <div>
+        <label for="industry">Industry</label>
+        <select id="industry">
+          <option value="">Select industry</option>
+          <option>Technology</option>
+          <option>Education</option>
+          <option>Healthcare</option>
+          <option>Finance</option>
+          <option>Retail</option>
+          <option>Government</option>
+          <option>Student / Not employed</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="employmentType">Employment type</label>
+        <select id="employmentType">
+          <option value="">Select type</option>
+          <option>Full-time</option>
+          <option>Part-time</option>
+          <option>Self-employed</option>
+          <option>Contract</option>
+          <option>Student</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="workAddress">Work address (optional)</label>
+        <input id="workAddress" type="text" placeholder="Office address">
+      </div>
+    </div>
+
+    <button type="submit">Create your FlashCart account</button>
+  </form>
+
+  <div class="output" id="output">
+    <h3>Account created</h3>
+    <dl id="outputList"></dl>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('signupForm');
+  const output = document.getElementById('output');
+  const outputList = document.getElementById('outputList');
+
+  const required = {
+    fullName: 'Please enter your full name',
+    email: 'Please enter a valid email',
+    phone: 'Please enter a valid mobile number',
+    password: 'Password must be at least 6 characters',
+    street: 'Street address is required',
+    city: 'City is required',
+    state: 'State is required',
+    postal: 'Postal code is required',
+    country: 'Please select a country',
+    employer: 'Company name is required',
+    jobTitle: 'Job title is required'
+  };
+
+  function isValid(id, value) {
+    if (id === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (id === 'phone') return /^[0-9]{10}$/.test(value.replace(/[\s-]/g, ''));
+    if (id === 'password') return value.length >= 6;
+    return value.trim() !== '';
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let ok = true;
+
+    Object.keys(required).forEach((id) => {
+      const el = document.getElementById(id);
+      const err = document.querySelector(`[data-for="${id}"]`);
+      const valid = isValid(id, el.value);
+      err.textContent = valid ? '' : required[id];
+      if (!valid) ok = false;
+    });
+
+    if (!ok) {
+      output.style.display = 'none';
+      return;
+    }
+
+    const data = {
+      'Full name': fullName.value.trim(),
+      'Email': email.value.trim(),
+      'Mobile': phone.value.trim(),
+      'Address': [street.value, landmark.value].filter(Boolean).join(', '),
+      'City / State': `${city.value.trim()}, ${state.value.trim()}`,
+      'Postal code': postal.value.trim(),
+      'Country': country.value,
+      'Employer': employer.value.trim(),
+      'Job title': jobTitle.value.trim(),
+      'Department': department.value.trim() || '-',
+      'Industry': industry.value || '-',
+      'Employment': employmentType.value || '-',
+      'Work address': workAddress.value.trim() || '-'
+    };
+
+    outputList.innerHTML = '';
+    Object.entries(data).forEach(([key, value]) => {
+      outputList.insertAdjacentHTML('beforeend', `<dt>${key}</dt><dd>${value}</dd>`);
+    });
+    output.style.display = 'block';
+    output.scrollIntoView({ behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
+

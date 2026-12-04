@@ -1,0 +1,237 @@
+
+/* General page styling */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f7fb;
+    color: #333;
+}
+
+/* Header */
+.topbar {
+    background: #172337;
+    color: #ffffff;
+    padding: 1.2rem 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.brand img {
+    display: block;
+    width: 50px;
+    height: auto;
+}
+
+.brand-copy {
+    text-align: left;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+}
+
+.brand-flash {
+    color: #ff9900;
+}
+
+.brand-cart {
+    color: #2196f3;
+}
+
+.brand p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* Tracking container */
+.tracking-container {
+    background: white;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.tracking-container h2 {
+    color: #000000;
+    text-align: center;
+}
+
+.tracking-container h3 {
+    margin-top: 30px;
+}
+
+/* Tracking steps */
+.tracking-step {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border-left: 4px solid #ddd;
+    margin-left: 15px;
+}
+
+.tracking-step span {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ddd;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+}
+
+.tracking-step h4 {
+    margin: 0;
+}
+
+/* Completed steps */
+.tracking-step.completed {
+    border-left-color: #22a06b;
+}
+
+.tracking-step.completed span {
+    background: #22a06b;
+    color: white;
+}
+
+/* Current step */
+.tracking-step.active {
+    border-left-color: #F98D06;
+}
+
+.tracking-step.active span {
+    background: #F98D06;
+    color: white;
+}
+
+/* Back to home link */
+.tracking-container a {
+    display: block;
+    background: #F98D06;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    margin-top: 25px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.tracking-container a:hover {
+    background: #06A5E9;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+    .tracking-container {
+        margin: 20px 12px;
+        padding: 20px;
+    }
+}
+.tracking-container button {
+    width: 100%;
+    padding: 14px;
+    background: #F98D06;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.tracking-container button:hover {
+    background: #06A5E9;
+}
+
+.tracking-container button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+footer {
+    margin: 28px 16px;
+    padding: 1rem;
+    background: #172337;
+    color: #ffffff;
+    font-size: 12px;
+    text-align: center;
+}
+
+footer p {
+    margin: 0;
+}
+
+footer a {
+    color: #ff9900;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #e68a00;
+    text-decoration: underline;
+}
+
+.terms {
+    margin-top: 20px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.copyright {
+    margin-top: 16px;
+}
+
+.social-icons {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.social-icons a {
+    display: inline-block;
+    margin: 0 8px;
+    color: orange;
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.social-icons a:hover {
+    color: aquamarine;
+    transform: scale(1.2);
+}
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 0.9rem 1rem;
+    }
+
+    .brand {
+        gap: 0.5rem;
+    }
+
+    .brand img {
+        width: 40px;
+    }
+
+    .brand h1 {
+        font-size: 1.8rem;
+    }
+
+    .brand p {
+        font-size: 0.75rem;
+    }
+
+    footer {
+        margin: 0;
+        padding: 0.85rem;
+    }
+}

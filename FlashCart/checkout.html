@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashCart - Secure Payment</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2f4f7;
+    color: #1b2a4a;
+    font-size: 14px;
+  }
+  header {
+    background: #0b1f4d;
+    color: #fff;
+    padding: 14px 24px;
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  header span { color: #f5a623; }
+  .container {
+    max-width: 900px;
+    margin: 28px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+  }
+  .panel {
+    background: #fff;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    padding: 22px;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    color: #0b1f4d;
+    border-bottom: 1px solid #e3e7ee;
+    padding-bottom: 10px;
+  }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #333; }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #b8c2d1;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #0b1f4d; }
+  .field.invalid input { border-color: #c0392b; }
+  .error { color: #c0392b; font-size: 12px; min-height: 14px; margin-top: 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .methods { display: flex; gap: 8px; margin-bottom: 18px; }
+  .methods button {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid #b8c2d1;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #1b2a4a;
+  }
+  .methods button.active { border: 2px solid #0b1f4d; font-weight: bold; }
+  .summary-line { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .summary-total {
+    display: flex; justify-content: space-between;
+    border-top: 1px solid #e3e7ee; padding-top: 12px; margin-top: 12px;
+    font-weight: bold; font-size: 16px;
+  }
+  .pay-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px;
+    background: #f5a623;
+    color: #0b1f4d;
+    border: none;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .pay-btn:hover { background: #e0931a; }
+  .pay-btn:disabled { background: #c9ced8; cursor: default; }
+  .secure-note { font-size: 12px; color: #5a6578; margin-top: 12px; text-align: center; }
+  .result { text-align: center; padding: 30px 10px; display: none; }
+  .result h2 { border: none; font-size: 20px; }
+  .result .status-ok { color: #1e7e34; }
+  .result .status-fail { color: #c0392b; }
+  .txn-table { width: 100%; margin: 18px 0; border-collapse: collapse; text-align: left; }
+  .txn-table td { padding: 8px 4px; border-bottom: 1px solid #e3e7ee; font-size: 13px; }
+  .txn-table td:last-child { text-align: right; }
+  .spinner-wrap { display: none; text-align: center; padding: 30px 0; }
+  .spinner {
+    width: 34px; height: 34px; margin: 0 auto 14px;
+    border: 3px solid #d5dbe5; border-top-color: #0b1f4d;
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .back-link { display: inline-block; margin-top: 14px; color: #0b1f4d; cursor: pointer; text-decoration: underline; background: none; border: none; font-size: 14px; }
+  @media (max-width: 760px) {
+    .container { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>FLASH<span>CART</span> &nbsp;|&nbsp; Checkout</header>
+
+<div class="container">
+
+  <!-- Payment form -->
+  <div class="panel" id="formPanel">
+    <h2>Payment method</h2>
+
+    <div class="methods">
+      <button type="button" class="active" data-method="card">Credit / Debit Card</button>
+      <button type="button" data-method="upi">UPI</button>
+      <button type="button" data-method="netbank">Net Banking</button>
+    </div>
+
+    <form id="payForm" novalidate>
+      <div class="field" id="f-name">
+        <label for="cardName">Name on card</label>
+        <input id="cardName" type="text" autocomplete="cc-name" placeholder="As printed on card">
+        <div class="error"></div>
+      </div>
+
+      <div class="field" id="f-number">
+        <label for="cardNumber">Card number</label>
+        <input id="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19">
+        <div class="error"></div>
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-expiry">
+          <label for="expiry">Expiry (MM/YY)</label>
+          <input id="expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">
+          <div class="error"></div>
+        </div>
+        <div class="field" id="f-cvv">
+          <label for="cvv">CVV</label>
+          <input id="cvv" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="3 digits" maxlength="4">
+          <div class="error"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="pay-btn" id="payBtn">Pay ₹<span id="payAmountBtn">2,499</span></button>
+      <div class="secure-note">This is a simulated gateway. No real money is charged.</div>
+    </form>
+
+    <div class="spinner-wrap" id="processing">
+      <div class="spinner"></div>
+      <div>Processing your payment. Please wait.</div>
+    </div>
+
+    <div class="result" id="resultPanel">
+      <h2 id="resultTitle"></h2>
+      <p id="resultMessage"></p>
+      <table class="txn-table" id="txnTable"></table>
+      <button type="button" class="back-link" id="retryBtn">Back to payment</button>
+    </div>
+  </div>
+
+  <!-- Order summary -->
+  <div class="panel">
+    <h2>Order summary</h2>
+    <div class="summary-line"><span>Items (3)</span><span>₹2,650</span></div>
+    <div class="summary-line"><span>Delivery</span><span>₹0</span></div>
+    <div class="summary-line"><span>Discount</span><span>-₹151</span></div>
+    <div class="summary-total"><span>Total</span><span>₹2,499</span></div>
+    <div class="secure-note">Orders are shipped within 2 to 4 business days.</div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 2499;
+  const form = document.getElementById('payForm');
+  const formPanel = document.getElementById('formPanel');
+  const payBtn = document.getElementById('payBtn');
+  const processing = document.getElementById('processing');
+  const resultPanel = document.getElementById('resultPanel');
+  const txnTable = document.getElementById('txnTable');
+  let method = 'card';
+
+  // Method switch (UI only)
+  document.querySelectorAll('.methods button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.methods button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      method = btn.dataset.method;
+      form.querySelectorAll('.field').forEach((f) => {
+        f.style.display = method === 'card' ? 'block' : 'none';
+      });
+      document.querySelector('.row').style.display = method === 'card' ? 'grid' : 'none';
+    });
+  });
+
+  // Card number formatting: groups of 4 digits
+  const cardNumber = document.getElementById('cardNumber');
+  cardNumber.addEventListener('input', () => {
+    const digits = cardNumber.value.replace(/\D/g, '').slice(0, 16);
+    cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+
+  // Expiry formatting: MM/YY
+  const expiry = document.getElementById('expiry');
+  expiry.addEventListener('input', () => {
+    let digits = expiry.value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length >= 3) digits = digits.slice(0, 2) + '/' + digits.slice(2);
+    expiry.value = digits;
+  });
+
+  // CVV: digits only
+  const cvv = document.getElementById('cvv');
+  cvv.addEventListener('input', () => {
+    cvv.value = cvv.value.replace(/\D/g, '').slice(0, 4);
+  });
+
+  function setError(fieldId, message) {
+    const field = document.getElementById(fieldId);
+    const err = field.querySelector('.error');
+    err.textContent = message;
+    field.classList.toggle('invalid', !!message);
+    return !message;
+  }
+
+  function validateCard() {
+    const name = document.getElementById('cardName').value.trim();
+    const num = cardNumber.value.replace(/\s/g, '');
+    const exp = expiry.value;
+    const c = cvv.value;
+
+    let ok = true;
+    ok = setError('f-name', name.length < 2 ? 'Enter the name on the card' : '') && ok;
+    ok = setError('f-number', num.length < 13 ? 'Enter a valid card number' : '') && ok;
+
+    let expMsg = '';
+    if (!/^\d{2}\/\d{2}$/.test(exp)) {
+      expMsg = 'Use MM/YY format';
+    } else {
+      const month = parseInt(exp.slice(0, 2), 10);
+      const year = 2000 + parseInt(exp.slice(3), 10);
+      const now = new Date();
+      if (month < 1 || month > 12) expMsg = 'Invalid month';
+      else if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1)) expMsg = 'Card has expired';
+    }
+    ok = setError('f-expiry', expMsg) && ok;
+    ok = setError('f-cvv', c.length < 3 ? 'Enter a valid CVV' : '') && ok;
+    return ok;
+  }
+
+  // Simulated gateway: card numbers ending in 0000 are declined, everything else succeeds.
+  function simulateGateway(number) {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const declined = number.endsWith('0000');
+        resolve({
+          status: declined ? 'declined' : 'success',
+          txnId: 'TXN' + Date.now().toString(36).toUpperCase(),
+          time: new Date().toLocaleString(),
+          last4: number.slice(-4)
+        });
+      }, 2200);
+    });
+  }
+
+  function showResult(res) {
+    const ok = res.status === 'success';
+    document.getElementById('resultTitle').textContent = ok ? 'Payment successful' : 'Payment declined';
+    document.getElementById('resultTitle').className = ok ? 'status-ok' : 'status-fail';
+    document.getElementById('resultMessage').textContent = ok
+      ? 'Your order has been placed.'
+      : 'Your bank declined this transaction. Please try another card.';
+
+    const rows = [
+      ['Amount', '₹' + TOTAL.toLocaleString('en-IN')],
+      ['Transaction ID', res.txnId],
+      ['Card', 'ending ' + res.last4],
+      ['Date', res.time]
+    ];
+    txnTable.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+
+    processing.style.display = 'none';
+    form.style.display = 'none';
+    resultPanel.style.display = 'block';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (method !== 'card') {
+      const note = document.createElement('div');
+      note.className = 'error';
+      note.textContent = 'Only card payments are available in this demo.';
+      form.prepend(note);
+      setTimeout(() => note.remove(), 2000);
+      return;
+    }
+    if (!validateCard()) return;
+
+    payBtn.disabled = true;
+    form.style.display = 'none';
+    processing.style.display = 'block';
+
+    const res = await simulateGateway(cardNumber.value.replace(/\s/g, ''));
+    if (res.status === 'success') {
+      window.location.href = 'ordertracking.html';
+      return;
+    }
+    showResult(res);
+  });
+
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    resultPanel.style.display = 'none';
+    form.style.display = 'block';
+    payBtn.disabled = false;
+  });
+</script>
+</body>
+</html>

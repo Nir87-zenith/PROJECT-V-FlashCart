@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCart — Animated Banner</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="banner.css">
+    <script src="banner.js" defer></script>
+    <style>
+        /* Demo page only — the banner module itself lives in banner.css. */
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            background: #e8c9b0;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="fc-sr-only">FlashCart animated banner demo</h1>
+
+    <!-- ===== Animated hero banner =====
+         CTA links point to ../FlashCart/FlashCart.html because this demo lives
+         beside the store. When pasting the banner into FlashCart.html, change
+         those links to FlashCart.html. ===== -->
+    <section class="fc-banner" id="fcBanner" aria-roledescription="carousel" aria-label="FlashCart featured offers">
+        <div class="fc-banner__bg" aria-hidden="true">
+            <span class="fc-blob fc-blob--orange"></span>
+            <span class="fc-blob fc-blob--blue"></span>
+            <span class="fc-blob fc-blob--warm"></span>
+            <span class="fc-grid"></span>
+        </div>
+
+        <div class="fc-banner__viewport">
+            <!-- Slide 1 -->
+            <article class="fc-slide is-active" role="group" aria-roledescription="slide" aria-label="Slide 1 of 3">
+                <div class="fc-slide__copy">
+                    <p class="fc-eyebrow"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Mega season sale</p>
+                    <h2 class="fc-title">Up to <span class="fc-highlight">50% off</span><br>on electronics</h2>
+                    <p class="fc-sub">Laptops, phones, TVs and more — top brands at prices worth celebrating.</p>
+                    <div class="fc-actions">
+                        <a class="fc-btn fc-btn--primary" href="../FlashCart/FlashCart.html">
+                            Shop the sale <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="fc-btn fc-btn--ghost" href="../FlashCart/FlashCart.html">Browse products</a>
+                    </div>
+                </div>
+
+                <div class="fc-slide__art" aria-hidden="true">
+                    <div class="fc-orbit">
+                        <span class="fc-glow"></span>
+                        <span class="fc-hub"><i class="fa-solid fa-cart-shopping"></i></span>
+                        <span class="fc-chip fc-chip--1"><i class="fa-solid fa-laptop"></i></span>
+                        <span class="fc-chip fc-chip--2"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                        <span class="fc-chip fc-chip--3"><i class="fa-solid fa-tv"></i></span>
+                        <span class="fc-chip fc-chip--4"><i class="fa-solid fa-headphones"></i></span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Slide 2 -->
+            <article class="fc-slide" role="group" aria-roledescription="slide" aria-label="Slide 2 of 3" aria-hidden="true" inert>
+                <div class="fc-slide__copy">
+                    <p class="fc-eyebrow"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Always free delivery</p>
+                    <h2 class="fc-title">Free delivery<br>on orders <span class="fc-highlight">above ₹599</span></h2>
+                    <p class="fc-sub">No minimum-cart gymnastics. Add what you need and we will handle the rest.</p>
+                    <div class="fc-actions">
+                        <a class="fc-btn fc-btn--primary" href="../FlashCart/FlashCart.html">
+                            Start shopping <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="fc-btn fc-btn--ghost" href="../FlashCart/FlashCart.html">See all products</a>
+                    </div>
+                </div>
+
+                <div class="fc-slide__art" aria-hidden="true">
+                    <div class="fc-orbit">
+                        <span class="fc-glow"></span>
+                        <span class="fc-hub"><i class="fa-solid fa-truck-fast"></i></span>
+                        <span class="fc-chip fc-chip--1"><i class="fa-solid fa-box-open"></i></span>
+                        <span class="fc-chip fc-chip--2"><i class="fa-solid fa-shield-halved"></i></span>
+                        <span class="fc-chip fc-chip--3"><i class="fa-solid fa-rotate-left"></i></span>
+                        <span class="fc-chip fc-chip--4"><i class="fa-solid fa-headset"></i></span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Slide 3 -->
+            <article class="fc-slide" role="group" aria-roledescription="slide" aria-label="Slide 3 of 3" aria-hidden="true" inert>
+                <div class="fc-slide__copy">
+                    <p class="fc-eyebrow"><i class="fa-solid fa-star" aria-hidden="true"></i> Fresh arrivals</p>
+                    <h2 class="fc-title">New drops,<br><span class="fc-highlight">every week</span></h2>
+                    <p class="fc-sub">From gaming gear to everyday essentials — find your next favourite first.</p>
+                    <div class="fc-actions">
+                        <a class="fc-btn fc-btn--primary" href="../FlashCart/FlashCart.html">
+                            Explore new arrivals <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="fc-btn fc-btn--ghost" href="../FlashCart/FlashCart.html">Browse products</a>
+                    </div>
+                </div>
+
+                <div class="fc-slide__art" aria-hidden="true">
+                    <div class="fc-orbit">
+                        <span class="fc-glow"></span>
+                        <span class="fc-hub"><i class="fa-solid fa-tags"></i></span>
+                        <span class="fc-chip fc-chip--1"><i class="fa-solid fa-gamepad"></i></span>
+                        <span class="fc-chip fc-chip--2"><i class="fa-solid fa-headphones"></i></span>
+                        <span class="fc-chip fc-chip--3"><i class="fa-solid fa-keyboard"></i></span>
+                        <span class="fc-chip fc-chip--4"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <button type="button" class="fc-nav fc-nav--prev" aria-label="Previous slide">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="fc-nav fc-nav--next" aria-label="Next slide">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+
+        <div class="fc-banner__bar">
+            <div class="fc-dots" role="group" aria-label="Choose a slide">
+                <button type="button" class="fc-dot is-active" aria-label="Go to slide 1" aria-current="true"></button>
+                <button type="button" class="fc-dot" aria-label="Go to slide 2"></button>
+                <button type="button" class="fc-dot" aria-label="Go to slide 3"></button>
+            </div>
+
+            <button type="button" class="fc-playpause" aria-label="Pause automatic rotation">
+                <i class="fa-solid fa-pause" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="fc-progress" aria-hidden="true">
+            <span class="fc-progress__fill"></span>
+        </div>
+
+        <p class="fc-sr-only" aria-live="polite"></p>
+    </section>
+    <!-- ===== /Animated hero banner ===== -->
+</body>
+</html>

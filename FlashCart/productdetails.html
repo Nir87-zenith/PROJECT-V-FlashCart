@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - FlashCart</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #fdf3f0; color: #222; }
+    .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
+    .details-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .details-header-actions { display: flex; align-items: center; gap: 10px; }
+    .back-btn { display: inline-block; color: #333; text-decoration: none; font-weight: bold; }
+    .details-cart-count { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #172337; border-radius: 999px; color: #172337; background: #fff; font-weight: bold; }
+    .details-cart-count strong { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 50%; background: #ff9900; }
+    .details-checkout { display: inline-block; padding: 10px 16px; border-radius: 8px; background: #ff9900; color: #172337; font-weight: bold; text-decoration: none; }
+    .details-checkout:hover { background: #e68a00; }
+    .product { display: flex; flex-wrap: wrap; gap: 40px; background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .product-image { flex: 1; min-width: 280px; display: flex; align-items: center; justify-content: center; }
+    .product-image img { max-width: 100%; max-height: 400px; object-fit: contain; }
+    .product-info { flex: 1; min-width: 280px; }
+    .product-info h1 { font-size: 28px; margin-bottom: 10px; }
+    .category { color: #888; margin-bottom: 15px; text-transform: capitalize; }
+    .rating { color: #f5a623; margin-bottom: 15px; }
+    .price { font-size: 30px; font-weight: bold; color: #b12704; margin-bottom: 5px; }
+    .product-info .stock-label { margin: 0 0 0.5rem; }
+    .description { line-height: 1.6; margin: 20px 0; color: #444; }
+    .specs { list-style: none; margin-bottom: 25px; }
+    .specs li { padding: 8px 0; border-bottom: 1px solid #eee; }
+    .specs li span { font-weight: bold; display: inline-block; width: 130px; }
+    .add-cart { background: #ff9900; color: #172337; border: none; padding: 14px 30px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s ease; }
+    .add-cart:hover { background: #e68a00; transform: translateY(-1px); }
+    .add-cart.added { background: #bdebd2; }
+    .cart-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 8px; background: #172337; color: #fff; font-weight: bold; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .cart-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    .not-found { text-align: center; padding: 60px; background: #fff; border-radius: 12px; }
+    .not-found p { margin: 12px 0 20px; color: #555; }
+    .back-store { display: inline-block; padding: 10px 16px; background: #f5a623; color: #222; border-radius: 8px; text-decoration: none; font-weight: bold; }
+    @media (max-width: 700px) { .product { padding: 20px; gap: 20px; } }
+   </style>
+</head>
+<body>
+  <div class="container">
+    <div class="details-header">
+      <a href="FlashCart.html" class="back-btn">← Back to store</a>
+      <div class="details-header-actions">
+        <a href="FlashCart.html" class="details-cart-count" aria-label="View shopping cart">
+          <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+          Cart
+          <strong id="details-cart-count">0</strong>
+        </a>
+        <a href="checkout.html" class="details-checkout">Proceed to Checkout</a>
+      </div>
+    </div>
+    <div id="product-area"></div>
+    <div id="cart-toast" class="cart-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="productdetails.js"></script>
+</body>
+</html>
+   

@@ -1,0 +1,712 @@
+/* ==========================================================================
+   FlashCart animated hero banner
+   Standalone module. Every rule is scoped under .fc-banner, so it can be
+   dropped into FlashCart.html without clashing with product.css.
+   Palette + typography match the store: navy #172337, orange #ff9900, Arial.
+   ========================================================================== */
+
+.fc-banner {
+    --fc-navy: #172337;
+    --fc-orange: #ff9900;
+    --fc-orange-hover: #e68a00;
+    --fc-blue: #2196f3;
+    --fc-white: #ffffff;
+    --fc-muted: #c7d3e3;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    max-width: 1200px;
+    margin: 24px auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    background:
+        radial-gradient(120% 140% at 10% 6%, #243a58 0%, transparent 55%),
+        radial-gradient(90% 120% at 94% 94%, #1b2c45 0%, transparent 60%),
+        linear-gradient(120deg, #142033 0%, #172337 48%, #101a2a 100%);
+    box-shadow: 0 26px 60px -28px rgba(23, 35, 55, 0.65);
+    color: var(--fc-white);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.fc-banner *,
+.fc-banner *::before,
+.fc-banner *::after {
+    box-sizing: border-box;
+}
+
+.fc-banner button {
+    font-family: inherit;
+}
+
+/* ---------- Animated background ---------- */
+
+.fc-banner__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fc-blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+    filter: blur(70px);
+    will-change: transform;
+    animation: fc-drift 16s ease-in-out infinite alternate;
+}
+
+.fc-blob--orange {
+    top: -160px;
+    right: -80px;
+    width: 420px;
+    height: 420px;
+    background: #ff9900;
+}
+
+.fc-blob--blue {
+    bottom: -170px;
+    left: -120px;
+    width: 340px;
+    height: 340px;
+    background: #2196f3;
+    animation-delay: -6s;
+}
+
+.fc-blob--warm {
+    top: 45%;
+    left: 48%;
+    width: 260px;
+    height: 260px;
+    background: #ffc46b;
+    opacity: 0.16;
+    animation-delay: -11s;
+}
+
+.fc-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 46px 46px;
+    opacity: 0.8;
+    -webkit-mask-image: radial-gradient(120% 120% at 50% 0%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(120% 120% at 50% 0%, #000 20%, transparent 75%);
+}
+
+/* ---------- Slides ---------- */
+
+.fc-banner__viewport {
+    position: relative;
+    z-index: 1;
+    display: grid;
+}
+
+.fc-slide {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(16px, 3vw, 40px);
+    padding: clamp(28px, 4vw, 56px) clamp(64px, 6vw, 80px) clamp(18px, 3vw, 32px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.55s ease, transform 0.65s ease, visibility 0s linear 0.55s;
+    pointer-events: none;
+}
+
+.fc-slide.is-active {
+    position: relative;
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.55s ease, transform 0.65s ease, visibility 0s;
+    pointer-events: auto;
+}
+
+/* ---------- Copy ---------- */
+
+.fc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 153, 0, 0.4);
+    border-radius: 999px;
+    background: rgba(255, 153, 0, 0.14);
+    color: #ffc46b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.fc-eyebrow i {
+    color: var(--fc-orange);
+    font-size: 12px;
+}
+
+.fc-title {
+    margin: 0 0 14px;
+    color: var(--fc-white);
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    text-wrap: balance;
+}
+
+.fc-highlight {
+    position: relative;
+    display: inline-block;
+    color: var(--fc-orange);
+}
+
+.fc-highlight::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0.06em;
+    left: 0;
+    height: 0.14em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--fc-orange), #ffd08a);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+.fc-sub {
+    max-width: 46ch;
+    margin: 0 0 24px;
+    color: var(--fc-muted);
+    font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+    line-height: 1.6;
+}
+
+/* ---------- Buttons ---------- */
+
+.fc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.fc-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    overflow: hidden;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fc-btn--primary {
+    background: var(--fc-orange);
+    color: var(--fc-navy);
+    box-shadow: 0 12px 24px -10px rgba(255, 153, 0, 0.8);
+}
+
+.fc-btn--primary:hover {
+    background: var(--fc-orange-hover);
+    transform: translateY(-2px);
+}
+
+.fc-btn--primary::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+}
+
+.fc-btn--primary:hover::after {
+    left: 120%;
+}
+
+.fc-btn--ghost {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--fc-white);
+}
+
+.fc-btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+}
+
+.fc-btn:focus-visible {
+    outline: 3px solid var(--fc-white);
+    outline-offset: 3px;
+}
+
+.fc-btn i {
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
+
+.fc-btn:hover i {
+    transform: translateX(3px);
+}
+
+.fc-btn--ghost:hover i {
+    transform: none;
+}
+
+/* ---------- Floating product art ---------- */
+
+.fc-slide__art {
+    display: grid;
+    place-items: center;
+}
+
+.fc-orbit {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(300px, 100%);
+    aspect-ratio: 1;
+}
+
+.fc-orbit::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    animation: fc-spin 30s linear infinite;
+}
+
+.fc-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 20%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.fc-glow {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 153, 0, 0.35), transparent 65%);
+    filter: blur(18px);
+    animation: fc-breathe 5s ease-in-out infinite;
+}
+
+.fc-hub {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: clamp(84px, 30%, 104px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffb020, #ff9900);
+    box-shadow:
+        0 18px 40px -12px rgba(255, 153, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    color: var(--fc-navy);
+    font-size: clamp(30px, 8vw, 38px);
+    animation: fc-hub 4.5s ease-in-out infinite;
+}
+
+.fc-chip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 15%, 54px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+    color: var(--fc-white);
+    font-size: clamp(16px, 4vw, 20px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    animation: fc-float 6s ease-in-out infinite;
+}
+
+.fc-chip--1 {
+    top: 4%;
+    left: 12%;
+    animation-delay: -1s;
+}
+
+.fc-chip--2 {
+    top: 14%;
+    right: 6%;
+    color: #ffc46b;
+    animation-delay: -2.4s;
+}
+
+.fc-chip--3 {
+    bottom: 10%;
+    left: 4%;
+    animation-delay: -3.6s;
+}
+
+.fc-chip--4 {
+    right: 14%;
+    bottom: 4%;
+    color: #7cc4ff;
+    animation-delay: -4.8s;
+}
+
+/* ---------- Navigation ---------- */
+
+.fc-nav {
+    position: absolute;
+    top: 45%;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(23, 35, 55, 0.45);
+    color: var(--fc-white);
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.fc-nav:hover {
+    border-color: var(--fc-orange);
+    background: var(--fc-orange);
+    color: var(--fc-navy);
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
+.fc-nav:focus-visible {
+    outline: 2px solid var(--fc-white);
+    outline-offset: 2px;
+    opacity: 1;
+}
+
+.fc-nav--prev {
+    left: 14px;
+}
+
+.fc-nav--next {
+    right: 14px;
+}
+
+/* ---------- Dots + play/pause ---------- */
+
+.fc-banner__bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 clamp(64px, 6vw, 80px) 22px;
+}
+
+.fc-dots {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.fc-dot {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.fc-dot::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.fc-dot:hover::before {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.fc-dot.is-active::before {
+    width: 26px;
+    background: var(--fc-orange);
+}
+
+.fc-dot:focus-visible {
+    outline: 2px solid var(--fc-white);
+    outline-offset: 1px;
+    border-radius: 999px;
+}
+
+.fc-playpause {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--fc-white);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.fc-playpause:hover {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.fc-playpause:focus-visible {
+    outline: 2px solid var(--fc-white);
+    outline-offset: 3px;
+}
+
+/* ---------- Autoplay progress ---------- */
+
+.fc-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.fc-progress__fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--fc-orange), #ffd08a);
+}
+
+/* ---------- Utility ---------- */
+
+.fc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Entrance animations (only on the active slide) ---------- */
+
+.fc-slide.is-active .fc-eyebrow {
+    animation: fc-rise 0.5s 0.05s ease both;
+}
+
+.fc-slide.is-active .fc-title {
+    animation: fc-rise 0.6s 0.12s ease both;
+}
+
+.fc-slide.is-active .fc-sub {
+    animation: fc-rise 0.6s 0.2s ease both;
+}
+
+.fc-slide.is-active .fc-actions {
+    animation: fc-rise 0.6s 0.28s ease both;
+}
+
+.fc-slide.is-active .fc-orbit {
+    animation: fc-rise 0.7s 0.16s ease both;
+}
+
+.fc-slide.is-active .fc-highlight::after {
+    animation: fc-sweep 0.7s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fc-rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fc-sweep {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes fc-drift {
+    from {
+        transform: translate3d(-24px, -12px, 0) scale(1);
+    }
+    to {
+        transform: translate3d(28px, 22px, 0) scale(1.08);
+    }
+}
+
+@keyframes fc-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes fc-hub {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-6px) scale(1.03);
+    }
+}
+
+@keyframes fc-breathe {
+    0%,
+    100% {
+        opacity: 0.75;
+        transform: scale(0.95);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes fc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fc-progress {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .fc-slide {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+        padding-right: clamp(20px, 5vw, 40px);
+        padding-bottom: 8px;
+        padding-left: clamp(20px, 5vw, 40px);
+    }
+
+    .fc-banner__bar {
+        padding-right: clamp(20px, 5vw, 40px);
+        padding-left: clamp(20px, 5vw, 40px);
+    }
+
+    .fc-slide__art {
+        order: 1;
+    }
+
+    .fc-slide__copy {
+        order: 2;
+    }
+
+    .fc-orbit {
+        width: min(210px, 58vw);
+    }
+
+    .fc-sub {
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .fc-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 720px) {
+    .fc-banner {
+        border-radius: 16px;
+    }
+
+    .fc-nav {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .fc-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fc-btn {
+        width: 100%;
+    }
+
+    .fc-banner__bar {
+        padding-bottom: 18px;
+    }
+}
+
+/* ---------- Reduced motion: keep it usable, drop the animation ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    /* The progress fill keeps its animation so the Play button still works,
+       but autoplay starts switched off for these users (see banner.js). */
+    .fc-banner *:not(.fc-progress__fill),
+    .fc-banner *::before,
+    .fc-banner *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .fc-slide {
+        transform: none;
+    }
+}

@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCart - Order Tracking</title>
+    <link rel="stylesheet" href="ordertracking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <img src="logo.png" alt="FlashCart Logo">
+            <div class="brand-copy">
+                <h1><span class="brand-flash">Flash</span><span class="brand-cart">Cart</span></h1>
+                <p>Everything you need, in one cart</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="tracking-container">
+
+        <h2>My Order</h2>
+
+        <p>Order ID: FC20261204</p>
+
+        <h3>Your Order Status</h3>
+
+      
+<div class="tracking-step" data-step="0">
+    <span>○</span>
+    <h4>Order Confirmed</h4>
+</div>
+
+<div class="tracking-step" data-step="1">
+    <span>○</span>
+    <h4>Packed</h4>
+</div>
+
+<div class="tracking-step" data-step="2">
+    <span>○</span>
+    <h4>Shipped</h4>
+</div>
+
+<div class="tracking-step" data-step="3">
+    <span>○</span>
+    <h4>Out for Delivery</h4>
+</div>
+
+<div class="tracking-step" data-step="4">
+    <span>○</span>
+    <h4>Delivered</h4>
+</div>
+
+<p id="statusMessage"></p>
+
+<button id="nextStatusBtn" type="button">
+    Move to Next Status
+</button>
+
+        <a href="FlashCart.html">Back to Home</a>
+
+    </main>
+        <footer>
+            <p class="terms">
+                By continuing, you agree to FlashCart's
+                <a href="terms.txt">Terms of Use</a> and
+                <a href="privacy notice.txt">Privacy Notice</a>
+            </p>
+            <p class="copyright">© 2026 FlashCart. All rights reserved.</p>
+            <a href="#"><i class="fa fa-phone" aria-hidden="true"></i> Contact Us</a>
+            <div class="social-icons">
+                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+                <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+            </div>
+        </footer>
+    <script src="ordertracking.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart - Product Ratings</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fbe3dc;
+    margin: 0;
+    padding: 20px;
+  }
+  h2 { text-align: center; color: #1a1a1a; }
+
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 16px;
+    width: 200px;
+    text-align: center;
+  }
+
+  .card h3 { margin: 8px 0 4px; font-size: 18px; }
+  .price { font-weight: bold; margin-bottom: 8px; }
+
+  /* ---------- Rating styles ---------- */
+  .rating-box { margin: 8px 0; }
+  .stars { font-size: 24px; color: #ccc; user-select: none; }
+  .stars .star { cursor: pointer; transition: transform 0.1s; }
+  .stars .star:hover { transform: scale(1.25); }
+  .stars .star.filled { color: #f5a623; }
+  .rating-text { font-size: 14px; color: #555; margin-top: 4px; }
+
+  .add-btn {
+    background: #f5b82e;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>Popular Products</h2>
+<div class="grid" id="grid"></div>
+
+<script>
+  // 1. Product data
+  const products = [
+    { id: "laptop",   name: "Laptop",       price: 80000 },
+    { id: "fridge",   name: "Refrigerator", price: 60000 },
+    { id: "sneakers", name: "Sneakers",     price: 1000  },
+    { id: "tv",       name: "Television",   price: 70000 },
+    { id: "mobile",   name: "Mobile",       price: 80000 },
+    { id: "chips",    name: "Chips",        price: 60    },
+    {id:"ac", name:"AC", price:30000},
+    {id:"glass",name:"Glasses", price:3000},
+    {id:"keyboard",name:"Keyboard",price:1000},
+    {id:"bag", name:"Bag",price:700},
+    {id:"Shuttle Bat Set",name:"Shuttle Bat Set",price:500},
+    {id:"Cricket Bat",name:"Cricket Bat",price:2000},
+    {id:"Wireless controller",name:"Wireless controller",price:6000},
+    {id:"Tablet",name:"Tabel",price:90000},
+  ];
+
+  // 2. Load saved ratings. Shape: { laptop: { total: 14, count: 3 }, ... }
+  const STORAGE_KEY = "flashcart_ratings";
+  let ratings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+
+  // 3. Save a star rating (1 to 5) for a product
+  function rateProduct(productId, stars) {
+    if (!ratings[productId]) {
+      ratings[productId] = { total: 0, count: 0 };
+    }
+    ratings[productId].total += stars;
+    ratings[productId].count += 1;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ratings));
+    renderProducts();
+  }
+
+  // 4. Build the star HTML. Filled stars = rounded average.
+  function starsHTML(productId) {
+    const data = ratings[productId];
+    const average = data ? data.total / data.count : 0;
+    const filledCount = Math.round(average);
+
+    let html = "";
+    for (let i = 1; i <= 5; i++) {
+      const filled = i <= filledCount ? "filled" : "";
+      html += `<span class="star ${filled}" onclick="rateProduct('${productId}', ${i})">★</span>`;
+    }
+    return html;
+  }
+
+  // 5. Text under the stars
+  function ratingText(productId) {
+    const data = ratings[productId];
+    if (!data || data.count === 0) return "No ratings yet";
+    const average = (data.total / data.count).toFixed(1);
+    return `${average} / 5 (${data.count} ${data.count === 1 ? "rating" : "ratings"})`;
+  }
+
+  // 6. Draw all product cards
+  function renderProducts() {
+    const grid = document.getElementById("grid");
+    grid.innerHTML = products.map(p => `
+      <div class="card">
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price}</div>
+
+        <div class="rating-box">
+          <div class="stars">${starsHTML(p.id)}</div>
+          <div class="rating-text">${ratingText(p.id)}</div>
+        </div>
+
+        <button class="add-btn">Add to cart</button>
+      </div>
+    `).join("");
+  }
+
+  renderProducts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search&display=block">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="search.js" defer></script>
+    <script src="addtocart.js" defer></script>
+    <script src="rating.js" defer></script>
+    <script src="banner.js" defer></script>
+    <script src="loading.js" defer></script>
+</head>
+<body>
+    <!-- Loading screen -->
+    <div id="loader" role="status" aria-live="polite">
+        <div class="loader-content">
+            <img class="loader-cart" src="logo.png" alt="FlashCart Logo">
+            <h1>FlashCart</h1>
+            <p>Everything you need, in one cart</p>
+            <div class="progress-track">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <p class="loading-percent">Loading... <span id="percent">0</span>%</p>
+        </div>
+    </div>
+
+<!-- Header Section -->
+    <header class="topbar">
+        <div class="brand">
+            <img src="logo.png" alt="FlashCart Logo">
+            <div class="brand-copy">
+                <h1><span class="brand-flash">Flash</span><span class="brand-cart">Cart</span></h1>
+                <p>Everything you need, in one cart</p>
+            </div>
+        </div>
+    </header>
+ 
+
+    <nav class="login-header" aria-label="Account">
+        <a href="login page.html" class="signin-btn">Sign In</a>
+        <button type="button" class="wish-header-btn" id="wishHeaderToggle" aria-controls="wish-panel" aria-expanded="false">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span>Wishlist</span>
+            <span class="wish-count" id="wish-count" aria-label="Wishlist item count">0</span>
+        </button>
+        <!-- Cart button: opens the slide-out drawer and shows the item count -->
+        <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Open shopping cart" aria-controls="cartDrawer" aria-expanded="false">
+            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span>Cart</span>
+            <span class="cart-count" id="cartCount" aria-label="Cart item count">0</span>
+        </button>
+    </nav>
+
+    <main class="container">
+        <form class="search-bar" role="search">
+            <div class="oval-search-bar">
+                <input id="productSearch" type="search" placeholder="Search for products..." aria-label="Search for products">
+                <button type="submit" aria-label="Search">
+                    <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                </button>
+            </div>
+        </form>
+
+        <!--Banner Section-->
+    <section class="banner">
+  <div class="banner-track" id="banner-track">
+    <div class="slide slide-navy">
+      <p class="slide-tag">FLASH SALE</p>
+      <h2>Up to 40% off electronics</h2>
+      <p>Limited time only</p>
+    </div>
+    <div class="slide slide-orange">
+      <p class="slide-tag">FREE DELIVERY</p>
+      <h2>On orders above ₹599</h2>
+      <p>Shop now and save on shipping</p>
+    </div>
+    <div class="slide slide-blue">
+      <p class="slide-tag">NEW ARRIVALS</p>
+      <h2>Fresh picks every week</h2>
+      <p>Be the first to shop them</p>
+    </div>
+  </div>
+
+  <button class="banner-btn prev" id="prev">‹</button>
+  <button class="banner-btn next" id="next">›</button>
+
+  <div class="dots" id="dots"></div>
+</section>
+<!--Features of the store-->
+        <section class="features" aria-label="Store highlights">
+            <div class="feature">
+                <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                <h4>Free Delivery</h4>
+                <p>On orders above ₹599</p>
+            </div>
+            <div class="feature">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <h4>Secure Payment</h4>
+                <p>100% safe checkout</p>
+            </div>
+            <div class="feature">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                <h4>Easy Returns</h4>
+                <p>7-day return policy</p>
+            </div>
+            <div class="feature">
+                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                <h4>24/7 Support</h4>
+                <p>We're always here to help</p>
+            </div>
+        </section>
+
+        <section class="catalog" aria-label="Browse products">
+            <h2>Popular Products</h2>
+
+            <div class="catalog-toolbar">
+                <div class="category-bar" role="group" aria-label="Filter by category">
+                    <button type="button" class="category-btn active" data-category="all" aria-pressed="true">All</button>
+                    <button type="button" class="category-btn" data-category="electronics" aria-pressed="false">Electronics</button>
+                    <button type="button" class="category-btn" data-category="clothing" aria-pressed="false">Clothing</button>
+                    <button type="button" class="category-btn" data-category="home" aria-pressed="false">Home</button>
+                    <button type="button" class="category-btn" data-category="sports" aria-pressed="false">Sports</button>
+                </div>
+
+                <div class="sort-box">
+                    <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                    <label for="sort">Sort</label>
+                    <select id="sort" aria-label="Sort products">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Highest Rated</option>
+                        <option value="newest">Newest Arrivals</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <section class="products" aria-label="Products">
+        
+                <article class="product-card" data-category="electronics" data-rating="4.8" data-newest="14">
+                    <a href="productdetails.html?id=1">
+                        <img src="laptop.png" alt="Laptop">
+                        <h3>Laptop</h3>
+                    </a>
+                    <p class="price">₹80000</p>
+                    <p class="stock-label">3 left</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="home" data-rating="4.6" data-newest="11">
+                    <a href="productdetails.html?id=2">
+                    <img src="fridge.png" alt="Refrigerator">
+                    <h3>Refrigerator</h3>
+                    </a>
+                    <p class="price">₹60000</p>
+                    <p class="stock-label">1 left</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="clothing" data-rating="4.7" data-newest="9">
+                    <a href="productdetails.html?id=4">
+                    <img src="Sneakers.jpg" alt="Sneakers">
+                    <h3>Sneakers</h3>
+                    </a>
+                    <p class="price">₹1000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="electronics" data-rating="4.5" data-newest="8">
+                    <img src="tv.png" alt="Television">
+                    <h3>Television</h3>
+                    <p class="price">₹70000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="electronics" data-rating="4.9" data-newest="13">
+                    <img src="mobile.png" alt="Mobile">
+                    <h3>Mobile</h3>
+                    <p class="price">₹80000</p>
+                    <p class="stock-label">Out of Stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="grocery" data-rating="4.2" data-newest="3">
+                    <a href="productdetails.html?id=3">
+                    <img src="chips.jpg" alt="Chips">
+                    <h3>Chips</h3>
+                    </a>
+                    <p class="price">₹60</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="home" data-rating="4.4" data-newest="7">
+                    <img src="ac.jpg" alt="Air Conditioner">
+                    <h3>Air Conditioner</h3>
+                    <p class="price">₹30000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="clothing" data-rating="4.3" data-newest="4">
+                    <img src="glass.jpg" alt="Glasses">
+                    <h3>Glasses</h3>
+                    <p class="price">₹3000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="electronics" data-rating="4.1" data-newest="5">
+                    <img src="keyboard.png" alt="Wireless Keyboard">
+                    <h3>Wireless Keyboard</h3>
+                    <p class="price">₹1000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="clothing" data-rating="4.6" data-newest="6">
+                    <img src="Bag.png" alt="Bag">
+                    <h3>Bag</h3>
+                    <p class="price">₹700</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="electronics" data-rating="4.7" data-newest="12">
+                    <img src="Tablet.jpg" alt="Tablet">
+                    <h3>Tablet</h3>
+                    <p class="price">₹90000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="electronics" data-rating="4.5" data-newest="10">
+                    <img src="wireless controller.jpg" alt="Wireless controller">
+                    <h3>Wireless Controller</h3>
+                    <p class="price">₹6000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="sports" data-rating="4.8" data-newest="2">
+                    <img src="Cricket bat.jpg" alt="Cricket Bat">
+                    <h3>Cricket Bat</h3>
+                    <p class="price">₹2000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card" data-category="sports" data-rating="4.4" data-newest="1">
+                    <img src="shuttle bat set.jpg" alt="Shuttle Bat Set">
+                    <h3>Shuttle Bat Set</h3>
+                    <p class="price">₹1000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                    
+                </article>
+
+                <p id="noResults" hidden>No Products Found</p>
+            </section>
+        </section>
+        <!-- Recommended section -->
+        <section class="recommendations" aria-labelledby="recommended-heading">
+            <h2 id="recommended-heading">Recommended For You</h2>
+            <div class="recommended-grid">
+                <article class="product-card recommended-card" data-rating="4.8">
+                    <img src="laptop.png" alt="Laptop">
+                    <h3>Laptop</h3>
+                    <p class="price">₹80,000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+
+                <article class="product-card recommended-card" data-rating="4.7">
+                    <img src="Tablet.jpg" alt="Tablet">
+                    <h3>Tablet</h3>
+                    <p class="price">₹90,000</p>
+                    <p class="stock-label">In stock</p>
+                    <button type="button" class="add-to-cart"><i class="fa fa-cart-plus" aria-hidden="true"></i> Add to cart</button>
+                </article>
+            </div>
+        </section>
+        <nav class="pagination" id="pagination" aria-label="Product pages" hidden></nav>
+    </main>
+    <!-- The overlay darkens the page while the cart drawer is open -->
+    <div class="cart-overlay" id="cartOverlay" hidden></div>
+    <!-- The drawer contains cart items, total price, and cart actions -->
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+        <div class="cart-header">
+            <div>
+                <p class="cart-eyebrow">Your basket</p>
+                <h2>Shopping Cart</h2>
+            </div>
+            <button type="button" class="cart-close" id="cartClose" aria-label="Close shopping cart">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer" id="cartFooter">
+            <div class="cart-total-row">
+                <span>Total</span>
+                <strong id="cartTotal">₹0</strong>
+            </div>
+            <button type="button" class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+            <button type="button" class="clear-cart-btn" id="clearCartBtn">Clear Cart</button>
+        </div>
+    </aside>
+    <div class="cart-toast" id="cartToast" role="status" aria-live="polite"></div>
+    <footer>
+        <p class="terms">
+            By continuing, you agree to FlashCart's
+            <a href="terms.txt">Terms of Use</a> and
+            <a href="privacy notice.txt">Privacy Notice</a>
+        </p>
+        <p class="copyright">© 2026 FlashCart. All rights reserved.</p>
+        <a href="#"><i class="fa fa-phone" aria-hidden="true"></i> Contact Us</a>
+        <div class="social-icons">
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+        </div>
+    </footer>
+
+  
+
+    <div id="wish-panel" class="wish-panel" aria-label="Wishlist">
+        <div class="wish-panel-header">
+            <h3>Wishlist</h3>
+            <button type="button" id="wishPanelClose" aria-label="Close wishlist">×</button>
+        </div>
+        <div class="wish-panel-body">
+            <ul id="wish-items"></ul>
+            <p id="wish-empty">No saved items yet</p>
+        </div>
+    </div>
+</body>
+</html>
