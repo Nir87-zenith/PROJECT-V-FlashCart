@@ -559,6 +559,96 @@ header button {
     margin-top: 12px;
 }
 
+.product-card .details-button {
+    background: #29251d;
+    color: #d5b36a;
+    border: 1px solid #d5b36a;
+}
+
+.product-details-header,
+.review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.product-details-card {
+    display: grid;
+    grid-template-columns: minmax(180px, 320px) 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 20px;
+    background: #201f1a;
+    border: 1px solid #55472e;
+    border-radius: 10px;
+}
+
+.product-details-card img {
+    width: 100%;
+    max-height: 280px;
+    object-fit: contain;
+    background: white;
+    border-radius: 6px;
+}
+
+.product-details-card p {
+    color: #d3ccbd;
+    line-height: 1.6;
+}
+
+.product-details-card .price {
+    color: #f0d99e;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.product-details-category {
+    color: #d5b36a !important;
+}
+
+.review-form {
+    display: grid;
+    max-width: 700px;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.review-form label {
+    display: grid;
+    gap: 7px;
+    color: #ddd3bf;
+}
+
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #665638;
+    border-radius: 6px;
+    background: #11110f;
+    color: white;
+    font: inherit;
+}
+
+.review-card {
+    padding: 14px;
+    margin: 12px 0;
+    background: #171611;
+    border: 1px solid #39352c;
+    border-radius: 8px;
+}
+
+.review-card p {
+    color: #d3ccbd;
+    white-space: pre-wrap;
+}
+
+.review-card time {
+    color: #a9a18f;
+    font-size: 13px;
+}
+
 /* Cart */
 
 .cart-item {
@@ -804,6 +894,29 @@ header button {
     font-size: 13px;
 }
 
+.report-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #ddd3bf;
+}
+
+.report-table th,
+.report-table td {
+    padding: 10px;
+    border-bottom: 1px solid #39352c;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-table th {
+    color: #f0d99e;
+}
+
 /* Footer */
 
 footer {
@@ -843,6 +956,19 @@ footer {
 @media (max-width: 400px) {
     .product-list {
         grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 520px) {
+        .product-details-header,
+        .product-details-card {
+            align-items: flex-start;
+            grid-template-columns: 1fr;
+            flex-direction: column;
+        }
+
+        .product-details-card img {
+            max-height: 220px;
+        }
     }
 
     @media (max-width: 520px) {

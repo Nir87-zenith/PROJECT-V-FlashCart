@@ -19,7 +19,7 @@
             <p>Your Favourite Shopping Destination</p>
 
             <form id="loginForm">
-                <label for="loginRole">Demo role</label>
+                <label for="loginRole">role</label>
                 <select id="loginRole" required>
                     <option value="customer">Customer</option>
                     <option value="admin">Admin</option>
@@ -35,10 +35,6 @@
                        minlength="6" required>
 
                 <button type="submit">Login</button>
-                <p class="demo-notice login-demo-note">
-                    Demo only: role selection is not secure authentication.
-                    Sample seller: seller@flashcart.demo
-                </p>
             </form>
 
     
@@ -148,15 +144,53 @@
 
         <div id="ordersPage" class="section hidden">
             <h1>My Orders &amp; Tracking</h1>
-            <p class="demo-notice">Order updates are stored in this browser for this demo.</p>
+            <p class="demo-notice">Order updates are kept only for this page session and clear when you refresh.</p>
             <div id="myOrders"></div>
             <button class="back-button" onclick="showHome()">Continue Shopping</button>
+        </div>
+
+        <div id="productDetailsPage" class="section hidden">
+            <div class="product-details-header">
+                <h1 id="productDetailsTitle">Product details</h1>
+                <button class="back-button" onclick="closeProductDetails()">Back to products</button>
+            </div>
+            <div id="productDetailsContent"></div>
+            <section class="dashboard-panel">
+                <h2>Customer reviews</h2>
+                <div id="productReviews"></div>
+                <form id="productReviewForm" class="review-form">
+                    <h3>Write a review</h3>
+                    <label>
+                        Rating
+                        <select name="rating" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Very good</option>
+                            <option value="3">3 - Good</option>
+                            <option value="2">2 - Fair</option>
+                            <option value="1">1 - Poor</option>
+                        </select>
+                    </label>
+                    <label>
+                        Your review
+                        <textarea name="comment" maxlength="500" rows="4" required></textarea>
+                    </label>
+                    <button type="submit">Submit review</button>
+                </form>
+            </section>
         </div>
 
         <div id="adminDashboard" class="section dashboard-page hidden">
             <h1>Admin Dashboard</h1>
             <p class="demo-notice">Demo dashboard only. Role selection is not secure authentication.</p>
             <div id="adminMetrics" class="dashboard-metrics"></div>
+            <section class="dashboard-panel">
+                <div class="product-details-header">
+                    <h2>Order &amp; sales report</h2>
+                    <button onclick="exportAdminReport()">Download CSV report</button>
+                </div>
+                <p id="adminReportGeneratedAt" class="demo-notice"></p>
+                <div id="adminReport"></div>
+            </section>
             <section class="dashboard-panel">
                 <h2>Manage Products</h2>
                 <div id="adminProducts"></div>

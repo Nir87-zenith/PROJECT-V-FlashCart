@@ -124,12 +124,33 @@ var products = [
     
 ];
 
+var defaultProductDescriptions = {
+    "Headphones": "Wireless over-ear headphones with cushioned ear cups and clear, immersive sound.",
+    "Smart Watch": "A versatile smartwatch for activity tracking, notifications, and everyday wear.",
+    "Running Shoes": "Lightweight running shoes with a cushioned sole for daily training and walks.",
+    "T-Shirt": "A comfortable everyday T-shirt made for easy, casual styling.",
+    "Table Lamp": "A modern table lamp that adds warm, focused light to your home.",
+    "Coffee Maker": "Brew fresh coffee at home with this easy-to-use countertop coffee maker.",
+    "Beauty Products": "A curated beauty essential for a simple, refreshing self-care routine.",
+    "sunscreen": "Daily sunscreen to help protect your skin during time outdoors.",
+    "Face wash": "A gentle face wash for a clean, refreshed start to your skincare routine.",
+    "Ring": "A polished accessory designed to complement everyday and occasion looks.",
+    "leather jacket": "A timeless leather-look jacket that layers easily over casual outfits.",
+    "Sunglasses": "Classic sunglasses for comfortable, stylish everyday sun protection.",
+    "baggy jeans": "Relaxed-fit jeans with a roomy silhouette for casual everyday outfits.",
+    "Bluetooth Speaker": "A portable Bluetooth speaker for wireless listening at home or on the go.",
+    "Smartphone": "A feature-packed smartphone for communication, entertainment, and daily tasks.",
+    "boxing gloves": "Protective boxing gloves made for training sessions and fitness workouts.",
+    "yoga mat": "A supportive, non-slip yoga mat for stretching, yoga, and floor exercises.",
+    "blender": "A countertop blender for smoothies, sauces, and everyday kitchen prep.",
+    "microwave oven": "A practical microwave oven for quickly reheating and preparing meals.",
+    "chain": "A simple chain necklace that adds a polished finishing touch to your outfit."
+};
+
 var cart = [];
 var wishlist = [];
 var currentUser = null;
 var demoSellerEmail = "seller@flashcart.demo";
-var productStorageKey = "flashcart.products.v1";
-var orderStorageKey = "flashcart.orders.v1";
 var orderStatuses = [
     "Placed",
     "Confirmed",
@@ -140,37 +161,19 @@ var orderStatuses = [
     "Cancelled"
 ];
 
-var storedProductsValue = localStorage.getItem(productStorageKey);
-if (storedProductsValue !== null) {
-    products = JSON.parse(storedProductsValue);
-    if (!Array.isArray(products)) {
-        throw new Error("Saved product data is invalid.");
-    }
-}
-
-var productsNeedSaving = storedProductsValue === null;
+var orders = [];
 products.forEach(function(product) {
     if (!product.sellerEmail) {
         product.sellerEmail = demoSellerEmail;
-        productsNeedSaving = true;
     } else {
         product.sellerEmail = product.sellerEmail.toLowerCase();
     }
+    product.description = product.description ||
+        defaultProductDescriptions[product.name] ||
+        "Explore this " + product.category.toLowerCase() +
+        " essential, selected for quality and everyday value.";
+    product.reviews = Array.isArray(product.reviews) ? product.reviews : [];
 });
-
-var storedOrdersValue = localStorage.getItem(orderStorageKey);
-var orders = storedOrdersValue === null ? [] : JSON.parse(storedOrdersValue);
-if (!Array.isArray(orders)) {
-    throw new Error("Saved order data is invalid.");
-}
-
-function saveProducts() {
-    localStorage.setItem(productStorageKey, JSON.stringify(products));
-}
-
-function saveOrders() {
-    localStorage.setItem(orderStorageKey, JSON.stringify(orders));
-}
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, function(character) {
@@ -186,10 +189,6 @@ function escapeHTML(value) {
 
 function inlineArgument(value) {
     return escapeHTML(JSON.stringify(value));
-}
-
-if (productsNeedSaving) {
-    saveProducts();
 }
 
 // Pagination variables
@@ -264,6 +263,97 @@ function displayProducts(list) {
 
 }
 
+function openProductDetails(name) {
+    var product = products.find(function(item) {
+        return item.name == name;
+    });
+
+    if (!product) {
+        alert("That product could not be found.");
+        return;
+    }
+
+    hideContentPages();
+    document.getElementById("productDetailsPage").classList.remove("hidden");
+    renderProductDetails(product);
+}
+
+function renderProductDetails(product) {
+    document.getElementById("productDetailsTitle").textContent = product.name;
+    document.getElementById("productDetailsContent").innerHTML = `
+        <article class="product-details-card">
+            <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}">
+            <div>
+                <p class="product-details-category">${escapeHTML(product.category)}</p>
+                <p class="price">₹${escapeHTML(product.price)}</p>
+                <p>${escapeHTML(product.description)}</p>
+                <button onclick="addToCart(${inlineArgument(product.name)})">Add to Cart</button>
+            </div>
+        </article>
+    `;
+
+    var reviews = product.reviews || [];
+    var reviewOutput = reviews.map(function(review) {
+        return `
+            <article class="review-card">
+                <div class="review-heading">
+                    <strong>${escapeHTML(review.rating)} / 5</strong>
+                    <span>${escapeHTML(review.customerEmail)}</span>
+                </div>
+                <p>${escapeHTML(review.comment)}</p>
+                <time datetime="${escapeHTML(review.createdAt)}">
+                    ${escapeHTML(new Date(review.createdAt).toLocaleString())}
+                </time>
+            </article>
+        `;
+    }).join("");
+
+    document.getElementById("productReviews").innerHTML = reviewOutput ||
+        '<p class="empty-message">No reviews yet. Be the first to share your experience.</p>';
+
+    var reviewForm = document.getElementById("productReviewForm");
+    var canReview = currentUser && currentUser.role == "customer";
+    reviewForm.classList.toggle("hidden", !canReview);
+    reviewForm.onsubmit = canReview ? function(event) {
+        addProductReview(event, product.name);
+    } : null;
+}
+
+function addProductReview(event, productName) {
+    event.preventDefault();
+
+    if (!currentUser || currentUser.role != "customer") {
+        alert("Sign in with a customer demo login to write a review.");
+        return;
+    }
+
+    var product = products.find(function(item) {
+        return item.name == productName;
+    });
+    var form = event.currentTarget;
+    var rating = Number(form.elements.rating.value);
+    var comment = form.elements.comment.value.trim();
+
+    if (!product || !Number.isInteger(rating) || rating < 1 || rating > 5 || !comment) {
+        alert("Choose a rating and enter a review.");
+        return;
+    }
+
+    product.reviews = Array.isArray(product.reviews) ? product.reviews : [];
+    product.reviews.unshift({
+        rating: rating,
+        comment: comment,
+        customerEmail: currentUser.email,
+        createdAt: new Date().toISOString()
+    });
+    renderProductDetails(product);
+}
+
+function closeProductDetails() {
+    hideContentPages();
+    document.getElementById("homePage").classList.remove("hidden");
+}
+
 
 // Display products on the selected page
 function showProducts() {
@@ -292,6 +382,11 @@ function showProducts() {
                 <p>${escapeHTML(pageProducts[i].category)}</p>
 
                 <p class="price">₹${escapeHTML(pageProducts[i].price)}</p>
+
+                <button class="details-button"
+                    onclick="openProductDetails(${inlineArgument(pageProducts[i].name)})">
+                    Product details &amp; reviews
+                </button>
 
                 <button class="wishlist-button"
                     onclick="toggleWishlist(${inlineArgument(pageProducts[i].name)})">
@@ -704,6 +799,7 @@ function hideContentPages() {
         "cartPage",
         "wishlistPage",
         "ordersPage",
+        "productDetailsPage",
         "adminDashboard",
         "sellerDashboard"
     ].forEach(function(pageId) {
@@ -742,6 +838,10 @@ function productManagerForm(role) {
             <label>
                 Product name
                 <input name="productName" type="text" maxlength="80" required>
+            </label>
+            <label>
+                Description
+                <textarea name="description" maxlength="500" rows="3" required></textarea>
             </label>
             <label>
                 Category
@@ -785,6 +885,7 @@ function renderProductManager(role) {
                 <div class="managed-product-details">
                     <strong>${escapeHTML(product.name)}</strong>
                     <p>${escapeHTML(product.category)} · ₹${escapeHTML(product.price)}</p>
+                    <p>${escapeHTML(product.description)}</p>
                     ${sellerDetail}
                 </div>
                 <div class="managed-product-actions">
@@ -825,14 +926,15 @@ function addManagedProduct(event, role) {
     var name = form.elements.productName.value.trim();
     var category = form.elements.category.value;
     var price = Number(form.elements.price.value);
+    var description = form.elements.description.value.trim();
     var image = form.elements.image.value.trim();
     var editingName = form.elements.editingProductName.value;
     var existingProduct = editingName ? products.find(function(product) {
         return product.name == editingName;
     }) : null;
 
-    if (!name || !Number.isFinite(price) || price <= 0) {
-        alert("Enter a product name and a valid price.");
+    if (!name || !description || !Number.isFinite(price) || price <= 0) {
+        alert("Enter a product name, description, and valid price.");
         return;
     }
 
@@ -870,6 +972,7 @@ function addManagedProduct(event, role) {
     if (existingProduct) {
         existingProduct.category = category;
         existingProduct.price = price;
+        existingProduct.description = description;
         existingProduct.image = imageURL.href;
         existingProduct.sellerEmail = sellerEmail;
     } else {
@@ -877,12 +980,13 @@ function addManagedProduct(event, role) {
             name: name,
             category: category,
             price: price,
+            description: description,
             image: imageURL.href,
-            sellerEmail: sellerEmail
+            sellerEmail: sellerEmail,
+            reviews: []
         });
     }
 
-    saveProducts();
     updateCart();
     renderProductManager(role);
     displayProducts(products);
@@ -913,6 +1017,7 @@ function editManagedProduct(name, role) {
     form.elements.editingProductName.value = product.name;
     form.elements.productName.value = product.name;
     form.elements.productName.readOnly = true;
+    form.elements.description.value = product.description;
     form.elements.category.value = product.category;
     form.elements.price.value = product.price;
     form.elements.image.value = product.image;
@@ -954,7 +1059,6 @@ function removeManagedProduct(name, role) {
         return item != name;
     });
 
-    saveProducts();
     updateCart();
     updateWishlistCount();
     displayProducts(products);
@@ -991,6 +1095,85 @@ function renderAdminMetrics() {
         dashboardMetric("Demo revenue", "₹" + revenue.toLocaleString("en-IN"));
 }
 
+function renderAdminReport() {
+    var reportableOrders = orders.filter(function(order) {
+        return order.status != "Cancelled";
+    });
+    var revenue = reportableOrders.reduce(function(total, order) {
+        return total + (Number(order.total) || 0);
+    }, 0);
+    var rows = orders.map(function(order) {
+        return `
+            <tr>
+                <td>${escapeHTML(order.id)}</td>
+                <td>${escapeHTML(new Date(order.createdAt).toLocaleString())}</td>
+                <td>${escapeHTML(order.customerEmail)}</td>
+                <td>${escapeHTML(order.status)}</td>
+                <td>₹${escapeHTML(order.total)}</td>
+            </tr>
+        `;
+    }).join("");
+
+    document.getElementById("adminReportGeneratedAt").textContent =
+        "Generated " + new Date().toLocaleString() +
+        ". Cancelled orders are excluded from revenue.";
+    document.getElementById("adminReport").innerHTML = `
+        <div class="dashboard-metrics">
+            ${dashboardMetric("Orders", orders.length)}
+            ${dashboardMetric("Revenue (excluding cancellations)", "₹" + revenue.toLocaleString("en-IN"))}
+            ${dashboardMetric("Cancelled orders", orders.length - reportableOrders.length)}
+        </div>
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="5">No orders to report yet.</td></tr>'}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+function csvCell(value) {
+    var text = String(value);
+    if (/^[=+@-]/.test(text)) {
+        text = "'" + text;
+    }
+    return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function exportAdminReport() {
+    if (!currentUser || currentUser.role != "admin") {
+        alert("Admin demo access is required to export reports.");
+        return;
+    }
+
+    var rows = [["Order ID", "Placed At", "Customer Email", "Status", "Total"]];
+    orders.forEach(function(order) {
+        rows.push([
+            order.id,
+            new Date(order.createdAt).toLocaleString(),
+            order.customerEmail,
+            order.status,
+            order.total
+        ]);
+    });
+    var csv = rows.map(function(row) {
+        return row.map(csvCell).join(",");
+    }).join("\r\n");
+    var downloadURL = URL.createObjectURL(new Blob([csv], {
+        type: "text/csv;charset=utf-8"
+    }));
+    var downloadLink = document.createElement("a");
+    downloadLink.href = downloadURL;
+    downloadLink.download = "flashcart-orders-" +
+        new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(function() {
+        URL.revokeObjectURL(downloadURL);
+    }, 0);
+}
+
 function renderSellerMetrics() {
     var sellerProducts = getSellerProducts();
     var sellerOrders = getSellerOrders();
@@ -1006,6 +1189,7 @@ function renderSellerMetrics() {
 
 function renderAdminDashboard() {
     renderAdminMetrics();
+    renderAdminReport();
     renderProductManager("admin");
     renderOrderManager("admin");
 }
@@ -1051,6 +1235,7 @@ function renderOrderManager(role) {
                     <div>
                         <h3>${escapeHTML(order.id)}</h3>
                         <p>Customer: ${escapeHTML(order.customerEmail)}</p>
+                        <p>Placed: ${escapeHTML(new Date(order.createdAt).toLocaleString())}</p>
                     </div>
                     <strong>${escapeHTML(order.status)}</strong>
                 </div>
@@ -1111,8 +1296,8 @@ function updateOrderStatus(orderId, status) {
         updatedAt: new Date().toISOString(),
         updatedBy: currentUser.email
     });
-    saveOrders();
 
+    renderAdminReport();
     renderOrderManager("admin");
     if (currentUser.role == "seller") {
         renderOrderManager("seller");
@@ -1274,7 +1459,6 @@ function checkout() {
     };
 
     orders.unshift(order);
-    saveOrders();
     cart = [];
     updateCart();
     alert("Order placed! Track order " + order.id + " in My Orders.");
