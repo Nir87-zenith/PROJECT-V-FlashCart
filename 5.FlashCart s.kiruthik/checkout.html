@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Checkout</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header class="simple-nav"><a href="home.html">← FlashCart Home</a><span><a href="wishlist.html">♡ Wishlist</a>&nbsp;&nbsp;<a href="cart.html">🛒 Cart</a>&nbsp;&nbsp;<a href="profile.html">👤 My account</a></span></header>
+<main class="page-wrap">
+<h1>Checkout</h1>
+<p class="hint">Orders and delivery details are kept only for this browser session and are cleared when you log out. Payments are simulated.</p>
+<div id="checkout-content" class="two-col">
+<form id="checkout-form">
+<section class="form-card">
+<h2>1. Delivery address</h2>
+<div class="form-grid">
+<div class="field"><label for="customer-name">Full name</label><input id="customer-name" type="text" autocomplete="off" required></div>
+<div class="field"><label for="customer-email">Email</label><input id="customer-email" type="email" autocomplete="off" required></div>
+<div class="field"><label for="customer-phone">Phone</label><input id="customer-phone" type="tel" autocomplete="off" required></div>
+<div class="field full"><label for="customer-address">Address</label><input id="customer-address" type="text" placeholder="House number and street" autocomplete="off" required></div>
+<div class="field"><label for="customer-city">City</label><input id="customer-city" type="text" autocomplete="off" required></div>
+<div class="field"><label for="customer-pin">PIN code</label><input id="customer-pin" type="text" inputmode="numeric" pattern="[0-9]{6}" title="Enter a 6-digit PIN code" autocomplete="off" required></div>
+</div>
+</section>
+<section class="form-card">
+<h2>2. Delivery option</h2>
+<label class="choice"><input type="radio" name="delivery" value="standard" checked> Standard (3 to 5 days)</label>
+<label class="choice"><input type="radio" name="delivery" value="express"> Express (1 to 2 days)</label>
+</section>
+<section class="form-card">
+<h2>3. Payment (simulated)</h2>
+<label class="choice"><input type="radio" name="payment" value="upi" required checked> UPI</label>
+<label class="choice"><input type="radio" name="payment" value="card"> Credit / Debit card</label>
+<label class="choice"><input type="radio" name="payment" value="cod"> Cash on delivery</label>
+<p class="hint">No payment details are requested or saved. Payment is not processed in this demo.</p>
+</section>
+<p id="checkout-message" class="hint" role="status" aria-live="polite"></p>
+<button id="place-order" class="btn" type="submit">Place demo order</button>
+</form>
+<aside class="summary" id="order-summary"><h2>Order summary</h2></aside>
+</div>
+</main>
+<script src="products.js"></script>
+<script src="store.js"></script>
+<script src="orders.js"></script>
+<script>
+const checkoutForm = document.getElementById("checkout-form");
+const summary = document.getElementById("order-summary");
+const placeOrderButton = document.getElementById("place-order");
+const checkoutMessage = document.getElementById("checkout-message");
+
+function addSummaryRow(label, value, className) {
+    const row = document.createElement("div");
+    row.className = className || "sum-row";
+    const labelEl = document.createElement("span");
+    const valueEl = document.createElement("span");
+    labelEl.textContent = label;
+    valueEl.textContent = value;
+    row.append(labelEl, valueEl);
+    summary.appendChild(row);
+}
+
+function getCheckoutTotals(cart) {
+    const couponCode = loadCoupon();
+    const totals = calculateTotals(cart, couponCode);
+    const deliveryType = document.querySelector('input[name="delivery"]:checked').value;
+    totals.coupon = totals.discount > 0 ? couponCode : "";
+
+    if (deliveryType === "express") {
+        totals.delivery = cart.length > 0 && couponCode !== "FREESHIP" ? 99 : 0;
+        totals.total = totals.subtotal - totals.discount + totals.delivery;
+    }
+
+    return totals;
+}
+
+function renderOrderSummary() {
+    const cart = loadCart();
+    const totals = getCheckoutTotals(cart);
+
+    summary.replaceChildren();
+    const heading = document.createElement("h2");
+    heading.textContent = "Order summary";
+    summary.appendChild(heading);
+
+    if (cart.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "hint";
+        emptyMessage.textContent = "Your cart is empty. Add items before placing an order.";
+        summary.appendChild(emptyMessage);
+        placeOrderButton.disabled = true;
+        return;
+    }
+
+    cart.forEach(function (item) {
+        addSummaryRow(item.name + " × " + item.quantity, formatPrice(item.price * item.quantity));
+    });
+    addSummaryRow("Subtotal", formatPrice(totals.subtotal));
+    if (totals.discount > 0) {
+        addSummaryRow("Discount", "− " + formatPrice(totals.discount), "sum-row saving");
+    }
+    addSummaryRow("Delivery", totals.delivery === 0 ? "FREE" : formatPrice(totals.delivery));
+    addSummaryRow("Total", formatPrice(totals.total), "sum-row total");
+    placeOrderButton.disabled = false;
+}
+
+document.querySelectorAll('input[name="delivery"]').forEach(function (option) {
+    option.addEventListener("change", renderOrderSummary);
+});
+
+checkoutForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!checkoutForm.reportValidity()) { return; }
+    if (loadCart().length === 0) {
+        checkoutMessage.textContent = "Your cart is empty. Add items before placing an order.";
+        return;
+    }
+
+    const deliveryType = document.querySelector('input[name="delivery"]:checked').value;
+    const deliveryDetails = {
+        name: document.getElementById("customer-name").value.trim(),
+        email: document.getElementById("customer-email").value.trim(),
+        phone: document.getElementById("customer-phone").value.trim(),
+        address: document.getElementById("customer-address").value.trim(),
+        city: document.getElementById("customer-city").value.trim(),
+        pin: document.getElementById("customer-pin").value.trim()
+    };
+
+    try {
+        const order = createOrder(loadCart(), getCheckoutTotals(loadCart()), deliveryDetails, deliveryType);
+        saveCart([]);
+        saveCoupon("");
+        updateBadgeCounts();
+        window.location.href = "tracking.html?order=" + encodeURIComponent(order.id);
+    } catch (error) {
+        checkoutMessage.textContent = "Could not save your order in this browser session. Please try again.";
+        console.error("Could not place order.", error);
+    }
+});
+
+renderOrderSummary();
+</script>
+</body>
+</html>

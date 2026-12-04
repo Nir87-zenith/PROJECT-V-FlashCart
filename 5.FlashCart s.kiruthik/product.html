@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Product</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header class="simple-nav">
+  <a href="home.html">← FlashCart Home</a>
+  <span><a href="wishlist.html">♡ Wishlist <span id="wishlist-count">0</span></a>&nbsp;&nbsp;<a href="cart.html">🛒 Cart <span id="cart-count">0</span></a>&nbsp;&nbsp;<a href="profile.html">👤 My account</a></span>
+</header>
+<main class="page-wrap" id="product-page"></main>
+<script src="products.js"></script>
+<script src="store.js"></script>
+<script>
+const VARIANTS = {
+    footwear:    { label: "Size",   options: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10"] },
+    fashion:     { label: "Size",   options: ["S", "M", "L", "XL"] },
+    electronics: { label: "Colour", options: ["Black", "Silver", "Blue"] },
+    accessories: { label: "Colour", options: ["Black", "Brown", "Silver"] },
+    gaming:      { label: "Colour", options: ["Black", "White"] }
+};
+const SAMPLE_REVIEWS = [
+    { name: "Nihal", stars: 5, text: "Exactly as described. Delivery was quick and packaging was good." },
+    { name: "Krithik", stars: 4, text: "Good value for the price. Would buy again." },
+    { name: "Niranjan", stars: 5, text: "Better quality than I expected. Highly recommended." },
+    { name: "Karthik", stars: 5, text: "Works well and feels like a great value for the price." },
+    { name: "Vysakh", stars: 4, text: "I am happy with this purchase and would recommend it." }
+];
+
+const page = document.getElementById("product-page");
+const id = Number(new URLSearchParams(window.location.search).get("id"));
+const product = findProduct(id);
+let quantity = 1;
+let selectedVariant = null;
+
+function render() {
+    if (!product) {
+        page.innerHTML = '<div class="form-card center"><h2>Product not found</h2><a class="btn" href="home.html">Back to shop</a></div>';
+        return;
+    }
+
+    const sold = product.stock <= 0;
+    const variant = VARIANTS[product.category];
+    const saved = WISHLIST.includes(product.id);
+    const related = PRODUCTS.filter(function (p) { return p.category === product.category && p.id !== product.id; }).slice(0, 4);
+    const also = PRODUCTS.filter(function (p) { return p.category !== product.category && p.stock > 0; }).slice(0, 4);
+
+    function miniCards(list) {
+        return '<div class="mini-grid">' + list.map(function (p) {
+            return `<div class="mini-card"><a href="product.html?id=${p.id}"><img src="${p.image}" alt="${p.name}" onerror="this.style.visibility='hidden'">${p.name}</a><div>${formatPrice(p.price)}</div></div>`;
+        }).join("") + "</div>";
+    }
+
+    document.title = "FlashCart | " + product.name;
+
+    page.innerHTML = `
+    <div class="detail">
+        <div class="detail-image"><img src="${product.image}" alt="${product.name}" onerror="this.style.visibility='hidden'"></div>
+        <div class="detail-info">
+            <p class="hint">${CATEGORY_LABELS[product.category]}</p>
+            <h1>${product.name}</h1>
+            <p>${starsFor(product.rating)} ${product.rating} / 5</p>
+            <p><span class="price">${formatPrice(product.price)}</span><del>${formatPrice(product.oldPrice)}</del><span class="off">${discountPercent(product)}% off</span></p>
+            <p><strong>${stockInfo(product).text}</strong></p>
+            <p>${product.description}</p>
+            ${variant ? `<p><strong>${variant.label}:</strong></p><div class="variant-row">${variant.options.map(function (o) {
+                return `<button type="button" data-variant="${o}" class="${o === selectedVariant ? "selected" : ""}">${o}</button>`;
+            }).join("")}</div>` : ""}
+            <div class="qty"><strong>Quantity:</strong>
+                <button type="button" id="qty-minus">−</button><span>${quantity}</span><button type="button" id="qty-plus">+</button></div>
+            <div class="btn-row">
+                <button type="button" class="btn" id="add-btn" ${sold ? "disabled style='opacity:.5'" : ""}>${sold ? "Sold out" : "Add to cart"}</button>
+                <button type="button" class="btn secondary" id="wish-btn">${saved ? "♥ Saved" : "♡ Add to wishlist"}</button>
+            </div>
+        </div>
+    </div>
+    <h2>Customer reviews</h2>
+    ${SAMPLE_REVIEWS.map(function (r) { return `<div class="review"><strong>${r.name} · ${starsFor(r.stars)}</strong>${r.text}</div>`; }).join("")}
+    <h2>Related products</h2>${related.length ? miniCards(related) : '<p class="hint">No related products yet.</p>'}
+    <h2>Customers also bought</h2>${miniCards(also)}`;
+
+    updateBadgeCounts();
+}
+
+page.addEventListener("click", function (event) {
+    if (!product) { return; }
+    const v = event.target.closest("[data-variant]");
+    if (v) { selectedVariant = v.dataset.variant; render(); return; }
+    if (event.target.id === "qty-minus" && quantity > 1) { quantity--; render(); return; }
+    if (event.target.id === "qty-plus" && quantity < product.stock) { quantity++; render(); return; }
+    if (event.target.id === "wish-btn") { toggleWishlistById(product.id); render(); return; }
+    if (event.target.id === "add-btn") {
+        if (VARIANTS[product.category] && !selectedVariant) {
+            showToast("Please choose a " + VARIANTS[product.category].label.toLowerCase());
+            return;
+        }
+        showToast(addToCartById(product.id, quantity) ? "Added to cart" : "Not enough stock");
+        updateBadgeCounts();
+    }
+});
+
+render();
+</script>
+</body>
+</html>

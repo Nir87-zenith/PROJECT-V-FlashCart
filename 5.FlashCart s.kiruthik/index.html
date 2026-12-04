@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FlashCart</title>
+        <link rel="icon" href="logo.png">
+        <link rel="stylesheet" href="login.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <div class="login-container">
+        <h1><span class="flash">Flash</span><span class="cart">Cart</span></h1>
+        <img src="logo.png" alt="FlashCart Logo">
+        <p>Welcome to FlashCart!</p>
+        <p>enter your details below</p>
+        <form id="login-form">
+            <input type="email" placeholder="Email" required>
+            <input type="password" placeholder="Password" required>
+            <select id="role" style="width:320px;max-width:100%;padding:14px;border-radius:14px;margin-bottom:15px">
+                <option value="loading.html">Customer</option>
+                <option value="seller.html">Seller</option>
+                <option value="admin.html">Admin</option>
+            </select>
+            <button type="submit">Login</button>
+        </form>
+        <p><a href="register.html">Create an account</a></p>
+        </div>
+        <script>
+            document.getElementById("login-form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                window.location.href = document.getElementById("role").value;
+            });
+        </script>
+    </body>
+</html>

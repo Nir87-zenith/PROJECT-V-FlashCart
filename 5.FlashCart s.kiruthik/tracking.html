@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashCart | Track order</title>
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<main style="max-width:820px">
+    <h1>Track your order</h1>
+
+    <form class="panel" id="lookup-form" style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="lookup-input" type="text" placeholder="Enter order number, for example FC12345678"
+               style="flex:1;min-width:220px;padding:11px 13px;border:1px solid #cdbfa8;border-radius:10px;font:16px Georgia,serif">
+        <button type="submit" class="btn btn-dark">Find order</button>
+    </form>
+    <p class="message bad" id="lookup-message"></p>
+
+    <div id="order-area"></div>
+</main>
+
+<script src="products.js"></script>
+<script src="shared.js"></script>
+<script src="orders.js"></script>
+<script>
+    renderHeader("profile");
+
+    const areaEl = document.getElementById("order-area");
+    let currentId = new URLSearchParams(window.location.search).get("order");
+
+    function escapeHTML(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (character) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+        });
+    }
+
+    function renderOrder() {
+        const order = getOrder(currentId);
+
+        if (!order) {
+            areaEl.innerHTML = currentId ? "" :
+                '<div class="panel">No orders in this browser session yet. Place an order to start tracking it.</div>';
+            return;
+        }
+
+        const status = order.status;
+        const stepIndex = ORDER_STEPS.indexOf(status);
+        const returned = status === "Return requested";
+        const cancelled = status === "Cancelled";
+
+        const stepsHTML = (cancelled) ? "" : '<div class="steps">' + ORDER_STEPS.map(function (step, index) {
+            const done = returned || index < stepIndex || (index === stepIndex && step === "Delivered");
+            const current = !returned && index === stepIndex && step !== "Delivered";
+            return `            <div class="step ${done ? "done" : ""} ${current ? "current" : ""}">
+                        <div class="dot">${done ? "✓" : index + 1}</div>${escapeHTML(step)}</div>`;
+        }).join("") + "</div>";
+
+        let banner = "";
+        if (cancelled) { banner = '<div class="banner bad">This order was cancelled.</div>'; }
+        if (returned) { banner = '<div class="banner info">Return requested. We will contact you to arrange the pickup.</div>'; }
+
+        const canCancel = status === "Confirmed" || status === "Packed";
+
+        areaEl.innerHTML = `
+            <div class="panel">
+                <p class="muted" style="margin:0">Order ${escapeHTML(order.id)} · placed ${formatDate(order.createdAt)}</p>
+                <h2>Status: <span class="status-chip ${escapeHTML(status.replace(" ", "-"))}">${escapeHTML(status)}</span></h2>
+                ${banner}
+                ${stepsHTML}
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+                    ${canCancel ? '<button type="button" class="btn btn-outline" id="cancel-button">Cancel order</button>' : ""}
+                </div>
+                <p class="muted" style="font-size:13px">
+                    You can cancel before the order is shipped. Status changes are temporary and will be cleared when you log out.
+                </p>
+            </div>
+
+            <div class="panel">
+                <h2>Delivery details</h2>
+                <p>${escapeHTML(order.deliveryDetails.name)}</p>
+                <p>${escapeHTML(order.deliveryDetails.address)}, ${escapeHTML(order.deliveryDetails.city)} ${escapeHTML(order.deliveryDetails.pin)}</p>
+                <p>${escapeHTML(order.deliveryDetails.email)} · ${escapeHTML(order.deliveryDetails.phone)}</p>
+            </div>
+
+            <div class="panel">
+                <h2>Items</h2>
+                ${order.items.map(function (item) {
+                    const variantText = item.variant ? " (" + escapeHTML(item.variantLabel) + ": " + escapeHTML(item.variant) + ")" : "";
+                    return `<div class="sum-row"><span>${escapeHTML(item.name)}${variantText} × ${Number(item.quantity)}</span>
+                            <span>${formatPrice(item.price * item.quantity)}</span></div>`;
+                }).join("")}
+                <div style="margin-top:10px">${totalsHTML(order.totals)}</div>
+            </div>
+
+            <div class="panel">
+                <h2>History</h2>
+                <ul class="timeline">
+                    ${order.history.slice().reverse().map(function (entry) {
+                        return `<li><strong>${escapeHTML(entry.status)}</strong><br><span class="muted">${formatDate(entry.at)}</span></li>`;
+                    }).join("")}
+                </ul>
+            </div>`;
+    }
+
+    areaEl.addEventListener("click", function (event) {
+        const order = getOrder(currentId);
+        if (!order) { return; }
+
+        if (event.target.id === "cancel-button" && confirm("Cancel this order?")) {
+            setOrderStatus(order, "Cancelled");
+        }
+
+        renderOrder();
+    });
+
+    document.getElementById("lookup-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const typed = document.getElementById("lookup-input").value.trim().toUpperCase();
+        const message = document.getElementById("lookup-message");
+
+        if (getOrder(typed)) {
+            currentId = typed;
+            message.textContent = "";
+            renderOrder();
+        } else {
+            message.textContent = "No order found with that number on this device.";
+        }
+    });
+
+    if (currentId && !getOrder(currentId)) {
+        document.getElementById("lookup-message").textContent = "We could not find that order.";
+    }
+
+    renderOrder();
+</script>
+</body>
+</html>

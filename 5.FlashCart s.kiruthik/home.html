@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FlashCart</title>
+        <link rel="icon" href="logo.png">
+        <link rel="stylesheet" href="home.css">
+    </head>
+    <body>
+        <div class="page-transition-overlay"></div>
+        <header class="navbar">
+    <div class="brand">
+        <img src="logo.png" alt="FlashCart Logo">
+        <h1>
+            <span class="flash">Flash</span><span class="cart">Cart</span>
+        </h1>
+    </div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="search-input"
+            placeholder="Search for products..."
+        >
+        <button type="button" id="search-button" aria-label="Search">
+            🔍
+        </button>
+    </div>
+
+    <div class="nav-actions">
+        <button type="button" id="wishlist-button" aria-label="Wishlist">
+            ♡ <span>Wishlist</span>
+            <span id="wishlist-count">0</span>
+        </button>
+
+        <button type="button" id="cart-button" aria-label="Shopping cart">
+            🛒 <span>Cart</span>
+            <span id="cart-count">0</span>
+        </button>
+
+        <button type="button" id="account-button" aria-label="Account">
+            👤 <span>Account</span>
+        </button>
+    </div>
+</header>
+
+        <section class="sale-banner" role="region" aria-label="Featured offers" aria-roledescription="carousel">
+            <div class="banner-track">
+                <article class="banner-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+                    <div class="sale-content">
+                        <h2>Sale</h2>
+                        <p>GET 10% OFF</p>
+                        <h3>THE 2ND ITEM</h3>
+                        <a href="#products" class="shop-button" data-category="all">SHOP NOW</a>
+                    </div>
+                    <div class="sale-extra">
+                        <span class="sale-extra-line"></span>
+                        <p>MORE STYLE. MORE SAVINGS.</p>
+                        <span class="sale-extra-note">Your next favourite find awaits.</span>
+                    </div>
+                    <div class="sale-image">
+                        <img src="fashion-sale.png" alt="Fashion sale offer">
+                    </div>
+                </article>
+                <article class="banner-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+                    <div class="sale-content">
+                        <h2>Daily deals</h2>
+                        <p>SAVE UP TO 25%</p>
+                        <h3>ON EVERYDAY PICKS</h3>
+                        <a href="#products" class="shop-button" data-category="all">SHOP NOW</a>
+                    </div>
+                    <div class="sale-extra">
+                        <span class="sale-extra-line"></span>
+                        <p>DEALS YOU'LL LOVE.</p>
+                        <span class="sale-extra-note">Discover today's popular finds.</span>
+                    </div>
+                    <div class="sale-image sale-image-backpack">
+                        <img src="products/backpack.jpg" alt="Everyday backpack">
+                    </div>
+                </article>
+                <article class="banner-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+                    <div class="sale-content">
+                        <h2>Tech upgrades</h2>
+                        <p>SMARTER PICKS</p>
+                        <h3>BETTER PRICES</h3>
+                        <a href="#products" class="shop-button" data-category="electronics">SHOP NOW</a>
+                    </div>
+                    <div class="sale-extra">
+                        <span class="sale-extra-line"></span>
+                        <p>READY FOR WHAT'S NEXT.</p>
+                        <span class="sale-extra-note">Find your next everyday essential.</span>
+                    </div>
+                    <div class="sale-image sale-image-smartwatch">
+                        <img src="products/smartwatch.jpg" alt="Smartwatch">
+                    </div>
+                </article>
+            </div>
+            <div class="banner-controls" aria-label="Banner controls">
+                <button type="button" class="banner-arrow" data-banner-previous aria-label="Previous banner">‹</button>
+                <div class="banner-dots" aria-label="Choose a banner">
+                    <button type="button" class="banner-dot" data-banner-index="0" aria-label="Show banner 1" aria-pressed="true"></button>
+                    <button type="button" class="banner-dot" data-banner-index="1" aria-label="Show banner 2" aria-pressed="false"></button>
+                    <button type="button" class="banner-dot" data-banner-index="2" aria-label="Show banner 3" aria-pressed="false"></button>
+                </div>
+                <button type="button" class="banner-arrow" data-banner-next aria-label="Next banner">›</button>
+            </div>
+        </section>
+        <section class="categories">
+                <h2>shop by category</h2>
+                <div class="category-list">
+    <button class="category active" data-category="all">All Products</button>
+    <button class="category" data-category="electronics">Electronics</button>
+    <button class="category" data-category="fashion">Fashion</button>
+    <button class="category" data-category="accessories">Accessories</button>
+    <button class="category" data-category="home-kitchen">Home &amp; Kitchen</button>
+    <button class="category" data-category="footwear">Footwear</button>
+    <button class="category" data-category="gaming">Gaming</button>
+    <button class="category" data-category="books">Books</button>
+</div>
+            </section>
+<section class="showcase" id="featured">
+    <h2>Featured products</h2>
+    <div class="showcase-list" id="featured-list"></div>
+</section>
+
+<section class="showcase" id="deals">
+    <h2>Deals of the day</h2>
+    <p>The biggest discounts right now.</p>
+    <div class="showcase-list" id="deals-list"></div>
+</section>
+
+<section id="products" class="products">
+
+    <h2>Our Products</h2>
+    <p>Discover Our Latest Collections!</p>
+    <div class="sorting">
+        <div class="filter-group">
+            <label for="filter-price">Price:</label>
+            <select id="filter-price">
+                <option value="0-999999">Any price</option>
+                <option value="0-1000">Up to ₹1,000</option>
+                <option value="1001-3000">₹1,001 – ₹3,000</option>
+                <option value="3001-999999">Above ₹3,000</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-rating">Rating:</label>
+            <select id="filter-rating">
+                <option value="0">Any rating</option>
+                <option value="4">4★ &amp; above</option>
+                <option value="4.5">4.5★ &amp; above</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="filter-stock">Availability:</label>
+            <select id="filter-stock">
+                <option value="all">All products</option>
+                <option value="in">In stock only</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="sort-products">Sort By:</label>
+            <select id="sort-products">
+                <option value="default">Default</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+                <option value="rating">Highest Rated</option>
+                <option value="newest">Newest Arrivals</option>
+            </select>
+        </div>
+
+        <button type="button" id="clear-filters" class="clear-filters">Clear filters</button>
+    </div>
+
+    <p id="results-count"></p>
+
+    <div class="product-list" id="product-list"></div>
+
+    <p id="no-results" hidden>No matching products found. Try clearing your filters.</p>
+
+    <div class="pagination" id="pagination"></div>
+
+</section>
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-brand">
+            <h2>
+                <span class="footer-flash">Flash</span><span class="footer-cart">Cart</span>
+            </h2>
+
+            <p>
+                Your everyday shopping destination.
+                Discover quality products at prices you'll love.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Quick Links</h3>
+            <a href="#">Home</a>
+            <a href="#products">Our Products</a>
+            <a href="#products">Shop Now</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Categories</h3>
+            <a href="#products" class="footer-category" data-category="electronics">Electronics</a>
+            <a href="#products" class="footer-category" data-category="fashion">Fashion</a>
+            <a href="#products" class="footer-category" data-category="footwear">Footwear</a>
+            <a href="#products" class="footer-category" data-category="home-kitchen">Home &amp; Kitchen</a>
+        </div>
+
+        <div class="footer-contact">
+            <h3>Contact Us</h3>
+            <p>Email: support@flashcart.com</p>
+            <p>Customer Support</p>
+            <p>We're here to help!</p>
+        </div>
+
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 FlashCart. All rights reserved.</p>
+        <p>Designed with care for your everyday needs.</p>
+    </div>
+
+</footer>
+
+<script src="products.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

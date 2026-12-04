@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Cart</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header class="simple-nav">
+  <a href="home.html">← FlashCart Home</a>
+  <span><a href="wishlist.html">♡ Wishlist <span id="wishlist-count">0</span></a>&nbsp;&nbsp;<a href="cart.html">🛒 Cart <span id="cart-count">0</span></a>&nbsp;&nbsp;<a href="profile.html">👤 My account</a></span>
+</header>
+<main class="page-wrap">
+<h1>Shopping Cart</h1>
+<div class="cart-layout">
+    <div id="cart-list"></div>
+    <aside class="summary" id="summary"></aside>
+</div>
+</main>
+<script src="products.js"></script>
+<script src="store.js"></script>
+<script>
+const listEl = document.getElementById("cart-list");
+const summaryEl = document.getElementById("summary");
+let couponMessage = "";
+
+function render() {
+    const cart = loadCart();
+
+    if (cart.length === 0) {
+        listEl.innerHTML = '<div class="form-card center"><h2>Your cart is empty</h2>' +
+            '<a class="btn" href="home.html#products">Start shopping</a></div>';
+        summaryEl.style.display = "none";
+        updateBadgeCounts();
+        return;
+    }
+
+    summaryEl.style.display = "block";
+
+    listEl.innerHTML = cart.map(function (item) {
+        const p = findProduct(item.id);
+        return `
+        <div class="row-item" data-id="${item.id}">
+            <a href="product.html?id=${item.id}"><img src="${p.image}" alt="${item.name}" onerror="this.style.visibility='hidden'"></a>
+            <div class="row-info">
+                <h3><a href="product.html?id=${item.id}">${item.name}</a></h3>
+                <div>${formatPrice(item.price)}</div>
+                <div class="qty-mini">
+                    <button type="button" data-action="dec">−</button>
+                    <span>${item.quantity}</span>
+                    <button type="button" data-action="inc">+</button>
+                </div>
+            </div>
+            <div class="row-actions">
+                <span class="row-price">${formatPrice(item.price * item.quantity)}</span>
+                <button type="button" class="link-btn" data-action="remove">Remove</button>
+            </div>
+        </div>`;
+    }).join("");
+
+    const code = loadCoupon();
+    const t = calculateTotals(cart, code);
+    const msg = t.message || couponMessage;
+    const moreForFree = FREE_DELIVERY_ABOVE - t.subtotal;
+
+    summaryEl.innerHTML = `
+        <h2 style="margin-top:0">Order summary</h2>
+        <div class="sum-row"><span>Subtotal</span><span>${formatPrice(t.subtotal)}</span></div>
+        <div class="sum-row saving"><span>Discount</span><span>− ${formatPrice(t.discount)}</span></div>
+        <div class="sum-row"><span>Delivery</span><span>${t.delivery ? formatPrice(t.delivery) : "FREE"}</span></div>
+        ${moreForFree > 0 ? '<p class="hint">Add ' + formatPrice(moreForFree) + ' more for free delivery.</p>' : ""}
+        <div class="coupon-box">
+            <input type="text" id="coupon-input" placeholder="Coupon code" value="${code}">
+            <button type="button" class="btn small" id="apply-coupon">Apply</button>
+        </div>
+        <p class="hint">${msg} ${code ? '<button type="button" class="link-btn" id="remove-coupon">Remove</button>' : ""}</p>
+        <p class="hint">Try: FLASH10, SAVE200, FREESHIP</p>
+        <div class="sum-row total"><span>Total</span><span>${formatPrice(t.total)}</span></div>
+        <a class="btn" style="width:100%;margin-top:10px" href="checkout.html">Proceed to checkout</a>`;
+
+    updateBadgeCounts();
+}
+
+document.addEventListener("click", function (event) {
+    const btn = event.target.closest("button");
+    if (!btn) { return; }
+    const row = btn.closest(".row-item");
+
+    if (row) {
+        const id = Number(row.dataset.id);
+        const item = loadCart().find(function (i) { return i.id === id; });
+        if (btn.dataset.action === "inc" && !setCartQuantity(id, item.quantity + 1)) { showToast("No more stock available"); }
+        if (btn.dataset.action === "dec") { setCartQuantity(id, item.quantity - 1); }
+        if (btn.dataset.action === "remove") { setCartQuantity(id, 0); }
+        render();
+        return;
+    }
+
+    if (btn.id === "apply-coupon") {
+        const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+        if (!code) { saveCoupon(""); couponMessage = ""; }
+        else if (!COUPONS[code]) { saveCoupon(""); couponMessage = "Sorry, that coupon code is not valid."; }
+        else { saveCoupon(code); couponMessage = ""; }
+        render();
+    }
+    if (btn.id === "remove-coupon") { saveCoupon(""); couponMessage = ""; render(); }
+});
+
+render();
+</script>
+</body>
+</html>

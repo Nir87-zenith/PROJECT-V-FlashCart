@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Wishlist</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<header class="simple-nav">
+  <a href="home.html">← FlashCart Home</a>
+  <span><a href="wishlist.html">♡ Wishlist <span id="wishlist-count">0</span></a>&nbsp;&nbsp;<a href="cart.html">🛒 Cart <span id="cart-count">0</span></a>&nbsp;&nbsp;<a href="profile.html">👤 My account</a></span>
+</header>
+<main class="page-wrap">
+<h1>My Wishlist</h1>
+<div id="wishlist-grid"></div>
+</main>
+<script src="products.js"></script>
+<script src="store.js"></script>
+<script>
+const grid = document.getElementById("wishlist-grid");
+
+function render() {
+    const items = PRODUCTS.filter(function (p) { return WISHLIST.includes(p.id); });
+
+    if (items.length === 0) {
+        grid.innerHTML = '<div class="form-card center"><h2>Nothing saved yet</h2>' +
+            '<p class="hint">Tap the ♡ on any product to save it here.</p>' +
+            '<a class="btn" href="home.html#products">Browse products</a></div>';
+        updateBadgeCounts();
+        return;
+    }
+
+    grid.innerHTML = items.map(function (p) {
+        const st = stockInfo(p);
+        const sold = p.stock <= 0;
+        return `
+        <div class="row-item" data-id="${p.id}">
+            <a href="product.html?id=${p.id}"><img src="${p.image}" alt="${p.name}" onerror="this.style.visibility='hidden'"></a>
+            <div class="row-info">
+                <h3><a href="product.html?id=${p.id}">${p.name}</a></h3>
+                <p class="hint" style="margin:0">${CATEGORY_LABELS[p.category]}</p>
+                <p class="${st.cls}">${st.text}</p>
+            </div>
+            <div class="row-actions">
+                <span class="row-price">${formatPrice(p.price)}</span>
+                <button type="button" class="btn small" data-action="add" ${sold ? "disabled style='opacity:.5'" : ""}>${sold ? "Sold out" : "Add to cart"}</button>
+                <button type="button" class="link-btn" data-action="remove">Remove</button>
+            </div>
+        </div>`;
+    }).join("");
+
+    updateBadgeCounts();
+}
+
+grid.addEventListener("click", function (event) {
+    const btn = event.target.closest("button[data-action]");
+    if (!btn) { return; }
+    const id = Number(btn.closest(".row-item").dataset.id);
+
+    if (btn.dataset.action === "remove") { toggleWishlistById(id); render(); }
+    if (btn.dataset.action === "add") {
+        showToast(addToCartById(id, 1) ? "Added to cart" : "Not enough stock");
+    }
+});
+
+render();
+</script>
+</body>
+</html>

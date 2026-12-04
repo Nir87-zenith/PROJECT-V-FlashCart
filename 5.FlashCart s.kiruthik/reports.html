@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Reports</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="dash">
+<nav class="side"><h2>Admin</h2><a href="#products">Products</a><a href="#categories">Categories</a><a href="#users">Users</a><a href="#sellers">Sellers</a><a href="#coupons">Coupons</a><a href="#orders">Orders</a><a href="reports.html">Reports</a><a href="index.html" data-logout>Logout</a></nav>
+<main class="dash-main">
+<h1>Reports</h1>
+<div class="field" style="max-width:240px"><label>Period</label><select><option>Last 7 days</option><option>Last 30 days</option><option>This year</option></select></div>
+<h2>Sales by category</h2><div class="bar-row"><span>Electronics</span><i style="width:90%"></i><b>₹1.9L</b></div><div class="bar-row"><span>Footwear</span><i style="width:40%"></i><b>₹62k</b></div><div class="bar-row"><span>Fashion</span><i style="width:30%"></i><b>₹41k</b></div><div class="bar-row"><span>Gaming</span><i style="width:25%"></i><b>₹33k</b></div><div class="bar-row"><span>Books</span><i style="width:8%"></i><b>₹9k</b></div>
+<h2>Sales by period</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Period</th><th>Orders</th><th>Revenue</th></tr><tr><td>This week</td><td>32</td><td>₹71,400</td></tr><tr><td>Last week</td><td>27</td><td>₹58,900</td></tr><tr><td>Two weeks ago</td><td>30</td><td>₹66,000</td></tr></table></div>
+<h2>Top products</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr><tr><td>Slim Laptop</td><td>6</td><td>₹2,99,994</td></tr><tr><td>Smartwatch</td><td>14</td><td>₹34,986</td></tr><tr><td>Wireless Headphones</td><td>18</td><td>₹26,982</td></tr></table></div>
+<h2>Stock alerts</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Product</th><th>Stock</th><th>Alert</th></tr><tr><td>Denim Jacket</td><td>0</td><td><span class="pill bad">Out of stock</span></td></tr><tr><td>Leather Wallet</td><td>2</td><td><span class="pill warn">Low</span></td></tr><tr><td>Slim Laptop</td><td>3</td><td><span class="pill warn">Low</span></td></tr></table></div>
+</main>
+</div>
+<script src="orders.js"></script>
+</body>
+</html>

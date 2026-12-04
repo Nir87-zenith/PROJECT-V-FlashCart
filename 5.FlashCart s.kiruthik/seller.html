@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Seller Dashboard</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="dash">
+<nav class="side"><h2>Seller</h2><a href="#overview">Overview</a><a href="#add">Add product</a><a href="#stock">My products</a><a href="#orders">Manage orders</a><a href="index.html" data-logout>Logout</a></nav>
+<main class="dash-main">
+<h1>Seller Dashboard</h1>
+<div class="cards" id="overview"><div class="stat"><b>12</b><span>Products</span></div><div class="stat"><b>5</b><span>New orders</span></div><div class="stat"><b>₹48,200</b><span>This month</span></div><div class="stat"><b>3</b><span>Low stock</span></div></div>
+<section class="form-card" id="add"><h2>Add / edit product</h2><div class="form-grid">
+<div class="field"><label>Product name</label><input type="text" placeholder=""></div><div class="field"><label>Category</label><input type="text" placeholder=""></div><div class="field"><label>Price (₹)</label><input type="number" placeholder=""></div><div class="field"><label>Old price (₹)</label><input type="number" placeholder=""></div><div class="field"><label>Stock</label><input type="number" placeholder=""></div><div class="field"><label>Image file name</label><input type="text" placeholder="products/photo.jpg"></div>
+</div><p><button class="btn small" type="button">Save product</button></p></section>
+<h2 id="stock">My products</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Name</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr><tr><td>Smartwatch</td><td>₹2,499</td><td>6</td><td><span class="pill">In stock</span></td><td><a href="#add">Edit</a></td></tr><tr><td>Slim Laptop</td><td>₹49,999</td><td>3</td><td><span class="pill warn">Low</span></td><td><a href="#add">Edit</a></td></tr><tr><td>Denim Jacket</td><td>₹1,799</td><td>0</td><td><span class="pill bad">Out</span></td><td><a href="#add">Edit</a></td></tr></table></div>
+<h2 id="orders">Manage orders</h2><p id="seller-orders-message" class="hint" hidden>No orders have been placed in this browser session.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Products</th><th>Qty</th><th>Current</th><th>Change to</th><th></th></tr></thead><tbody id="seller-orders"></tbody></table></div>
+</main>
+</div>
+<script src="orders.js"></script>
+<script>
+const sellerOrders = document.getElementById("seller-orders");
+const sellerOrdersMessage = document.getElementById("seller-orders-message");
+
+function renderSellerOrders() {
+    const orders = getOrders();
+    sellerOrders.replaceChildren();
+    sellerOrdersMessage.hidden = orders.length > 0;
+
+    orders.forEach(function (order) {
+        const row = document.createElement("tr");
+        const products = order.items.map(function (item) {
+            return item.name + " × " + item.quantity;
+        }).join(", ");
+        const quantity = String(order.items.reduce(function (total, item) {
+            return total + Number(item.quantity);
+        }, 0));
+        const status = document.createElement("span");
+        status.className = "pill" + (order.status === "Confirmed" || order.status === "Packed" ? " warn" : "");
+        status.textContent = order.status;
+
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Status for order " + order.id);
+        ORDER_STEPS.concat(["Cancelled", "Return requested"]).forEach(function (value) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            option.selected = value === order.status;
+            select.appendChild(option);
+        });
+
+        const updateButton = document.createElement("button");
+        updateButton.className = "btn small";
+        updateButton.type = "button";
+        updateButton.dataset.updateOrder = order.id;
+        updateButton.textContent = "Update";
+
+        const cells = [
+            order.id,
+            order.deliveryDetails.name,
+            products,
+            quantity,
+            status
+        ];
+        cells.forEach(function (value) {
+            const cell = document.createElement("td");
+            if (value instanceof Node) {
+                cell.appendChild(value);
+            } else {
+                cell.textContent = value;
+            }
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        actionCell.append(select, updateButton);
+        row.appendChild(actionCell);
+        sellerOrders.appendChild(row);
+    });
+}
+
+sellerOrders.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-update-order]");
+    if (!button) { return; }
+    const order = getOrder(button.dataset.updateOrder);
+    const select = button.parentElement.querySelector("select");
+    if (order && select && order.status !== select.value) {
+        setOrderStatus(order, select.value);
+        renderSellerOrders();
+    }
+});
+
+renderSellerOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Admin Dashboard</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="dash">
+<nav class="side"><h2>Admin</h2><a href="#products">Products</a><a href="#categories">Categories</a><a href="#users">Users</a><a href="#sellers">Sellers</a><a href="#coupons">Coupons</a><a href="#orders">Orders</a><a href="reports.html">Reports</a><a href="index.html" data-logout>Logout</a></nav>
+<main class="dash-main">
+<h1>Admin Dashboard</h1>
+<div class="cards"><div class="stat"><b>₹3.2L</b><span>Sales</span></div><div class="stat"><b>128</b><span>Orders</span></div><div class="stat"><b>0</b><span>Users</span></div><div class="stat"><b>6</b><span>Sellers</span></div></div>
+<h2 id="products">Products</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr><tr><td>Smartwatch</td><td>Electronics</td><td>₹2,499</td><td>6</td><td><a href="#">Edit</a> · <a href="#">Delete</a></td></tr><tr><td>Classic Sneakers</td><td>Footwear</td><td>₹1,299</td><td>20</td><td><a href="#">Edit</a> · <a href="#">Delete</a></td></tr></table></div>
+<h2 id="categories">Categories</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Category</th><th>Products</th><th></th></tr><tr><td>Electronics</td><td>4</td><td><a href="#">Rename</a></td></tr><tr><td>Fashion</td><td>2</td><td><a href="#">Rename</a></td></tr><tr><td>Books</td><td>2</td><td><a href="#">Rename</a></td></tr></table></div><p><button class="btn small" type="button">+ Add category</button></p>
+<h2 id="users">Users</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody></tbody></table></div>
+<h2 id="sellers">Sellers</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Shop</th><th>Products</th><th>Status</th><th></th></tr><tr><td>TechHub</td><td>8</td><td><span class="pill">Approved</span></td><td><a href="#">Suspend</a></td></tr><tr><td>StyleStreet</td><td>4</td><td><span class="pill warn">Pending</span></td><td><a href="#">Approve</a></td></tr></table></div>
+<h2 id="coupons">Coupons</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Code</th><th>Rule</th><th>Active</th><th></th></tr><tr><td>FLASH10</td><td>10% off</td><td>Yes</td><td><a href="#">Disable</a></td></tr><tr><td>SAVE200</td><td>₹200 off above ₹2,000</td><td>Yes</td><td><a href="#">Disable</a></td></tr></table></div><p><button class="btn small" type="button">+ Add coupon</button></p>
+<h2 id="orders">Orders</h2><p id="orders-message" class="hint" hidden>No orders have been placed in this browser session.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update status</th></tr></thead><tbody id="admin-orders"></tbody></table></div>
+</main>
+</div>
+<script src="orders.js"></script>
+<script>
+const adminOrders = document.getElementById("admin-orders");
+const ordersMessage = document.getElementById("orders-message");
+const orderStatuses = ORDER_STEPS.concat(["Cancelled", "Return requested"]);
+
+function renderAdminOrders() {
+    const orders = getOrders();
+    adminOrders.replaceChildren();
+    ordersMessage.hidden = orders.length > 0;
+
+    orders.forEach(function (order) {
+        const row = document.createElement("tr");
+        const idCell = document.createElement("td");
+        idCell.textContent = order.id;
+        const customerCell = document.createElement("td");
+        customerCell.textContent = order.deliveryDetails.name;
+        const totalCell = document.createElement("td");
+        totalCell.textContent = "₹" + Number(order.totals.total).toLocaleString("en-IN");
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = "pill" + (order.status === "Confirmed" || order.status === "Packed" ? " warn" : "");
+        status.textContent = order.status;
+        statusCell.appendChild(status);
+
+        const actionCell = document.createElement("td");
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Status for order " + order.id);
+        orderStatuses.forEach(function (value) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            option.selected = value === order.status;
+            select.appendChild(option);
+        });
+        const button = document.createElement("button");
+        button.className = "btn small";
+        button.type = "button";
+        button.dataset.updateOrder = order.id;
+        button.textContent = "Update";
+        actionCell.append(select, button);
+        row.append(idCell, customerCell, totalCell, statusCell, actionCell);
+        adminOrders.appendChild(row);
+    });
+}
+
+adminOrders.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-update-order]");
+    if (!button) { return; }
+    const order = getOrder(button.dataset.updateOrder);
+    const select = button.parentElement.querySelector("select");
+    if (order && select && order.status !== select.value) {
+        setOrderStatus(order, select.value);
+        renderAdminOrders();
+    }
+});
+
+renderAdminOrders();
+</script>
+</body>
+</html>

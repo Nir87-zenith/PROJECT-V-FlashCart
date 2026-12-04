@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | My account</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<div class="dash">
+<nav class="side"><h2>My account</h2><a href="#profile">Profile</a><a href="#addresses">Address</a><a href="#orders">My orders</a><a href="wishlist.html">Wishlist</a><a href="returns.html">Returns</a><a href="home.html">← Back to shop</a><a href="index.html" data-logout>Logout</a></nav>
+<main class="dash-main">
+<h1>My account</h1>
+<p class="hint">Profile and address fields are not saved. Order details are kept for this browser session and cleared when you log out.</p>
+<section class="form-card" id="profile"><h2>Profile</h2>
+<form autocomplete="off">
+<div class="form-grid">
+<div class="field"><label for="profile-name">Name</label><input id="profile-name" type="text"></div>
+<div class="field"><label for="profile-email">Email</label><input id="profile-email" type="email"></div>
+<div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" type="tel"></div>
+<div class="field"><label for="profile-password">New password</label><input id="profile-password" type="password"></div>
+</div>
+<p><button class="btn small" type="reset">Clear fields</button></p>
+</form>
+</section>
+<section class="form-card" id="addresses"><h2>Address</h2>
+<form autocomplete="off">
+<div class="form-grid">
+<div class="field"><label for="address-label">Label</label><input id="address-label" type="text" placeholder="Home, Work..."></div>
+<div class="field"><label for="address-phone">Phone</label><input id="address-phone" type="tel"></div>
+<div class="field full"><label for="address-line">Address</label><input id="address-line" type="text" placeholder="House number and street"></div>
+<div class="field"><label for="address-city">City</label><input id="address-city" type="text"></div>
+<div class="field"><label for="address-pin">PIN code</label><input id="address-pin" type="text" inputmode="numeric"></div>
+</div>
+<p><button class="btn small" type="reset">Clear fields</button></p>
+</form>
+</section>
+<section class="form-card" id="orders"><h2>My orders</h2><div id="profile-orders"></div><p id="no-profile-orders" class="hint">No orders in this browser session yet.</p></section>
+</main>
+</div>
+<script src="orders.js"></script>
+<script>
+const ordersList = document.getElementById("profile-orders");
+const noOrdersMessage = document.getElementById("no-profile-orders");
+const orders = getOrders();
+
+noOrdersMessage.hidden = orders.length > 0;
+orders.forEach(function (order) {
+    const row = document.createElement("div");
+    row.className = "sum-row";
+
+    const detail = document.createElement("span");
+    const date = new Date(order.createdAt).toLocaleDateString("en-IN");
+    detail.textContent = order.id + " · " + date + " · " + order.status;
+
+    const link = document.createElement("a");
+    link.href = "tracking.html?order=" + encodeURIComponent(order.id);
+    link.textContent = "Track";
+
+    const total = document.createElement("span");
+    total.textContent = "₹" + Number(order.totals.total).toLocaleString("en-IN");
+
+    row.append(detail, total, link);
+    ordersList.appendChild(row);
+});
+</script>
+</body>
+</html>

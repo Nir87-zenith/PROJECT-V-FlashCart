@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashCart | Create your account</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="login.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="login-container">
+<h1><span class="flash">Flash</span><span class="cart">Cart</span></h1>
+<img src="logo.png" alt="FlashCart Logo">
+<p>Create your account</p>
+<form id="register-form" autocomplete="off">
+<input id="register-name" type="text" placeholder="Full name" aria-label="Full name" required>
+<input id="register-email" type="email" placeholder="Email" aria-label="Email" required>
+<input id="register-password" type="password" placeholder="Password" aria-label="Password" required>
+<input id="register-confirm-password" type="password" placeholder="Confirm password" aria-label="Confirm password" required>
+<select id="register-role" aria-label="Account type" style="width:320px;max-width:100%;padding:14px;border-radius:14px;margin-bottom:15px"><option value="customer">I am a Customer</option><option value="seller">I am a Seller</option></select>
+<button type="submit">Register</button>
+<p id="register-message" role="status" aria-live="polite"></p>
+</form>
+<p><a href="index.html">Already have an account? Login</a></p>
+</div>
+<script>
+document.getElementById("register-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const message = document.getElementById("register-message");
+    const password = document.getElementById("register-password").value;
+    const confirmPassword = document.getElementById("register-confirm-password").value;
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    message.textContent = "Registration is not connected yet. Your details have not been saved.";
+});
+</script>
+</body>
+</html>
