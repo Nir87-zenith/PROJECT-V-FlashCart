@@ -38,6 +38,7 @@ if(!p){
             <div class="detail-actions">
                 <div class="cart-ctrl" id="detail-ctrl"></div>
                 <button class="review-btn" id="review-btn">★ Reviews</button>
+                <button class="wish-btn" id="wish-btn" title="Add to wishlist">♡ Add To Wishlist</button>
             </div>
         </div>
     `;
@@ -215,6 +216,30 @@ if(!p){
             renderReviews();
         }
     });
+
+    let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+    const wishBtn = document.getElementById("wish-btn");
+
+    function drawWish(){
+        const saved = wishlist.includes(p.id);
+        wishBtn.textContent = saved ? "♥" : "♡";
+        wishBtn.classList.toggle("on", saved);
+    }
+
+    wishBtn.addEventListener("click", function(){
+        if(wishlist.includes(p.id)){
+            wishlist = wishlist.filter(function(id){
+                return id !== p.id;
+            });
+        }else{
+            wishlist.push(p.id);
+        }
+
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        drawWish();
+    });
+
+    drawWish();
 }
 
 function renderCart(){
