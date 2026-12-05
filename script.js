@@ -150,6 +150,7 @@ var defaultProductDescriptions = {
 var cart = [];
 var wishlist = [];
 var currentUser = null;
+var customerAccounts = Object.create(null);
 var demoSellerEmail = "seller@flashcart.demo";
 var orderStatuses = [
     "Placed",
@@ -160,6 +161,11 @@ var orderStatuses = [
     "Delivered",
     "Cancelled"
 ];
+var trackingStatuses = orderStatuses.filter(function(status) {
+    return status != "Cancelled";
+});
+var heroSlideIndex = 0;
+var heroCarouselTimer = null;
 
 var orders = [];
 products.forEach(function(product) {
@@ -191,6 +197,39 @@ function inlineArgument(value) {
     return escapeHTML(JSON.stringify(value));
 }
 
+function getCustomerAccount() {
+    if (!currentUser || currentUser.role != "customer") {
+        return null;
+    }
+
+    if (!customerAccounts[currentUser.email]) {
+        customerAccounts[currentUser.email] = {
+            profile: {
+                name: currentUser.email.split("@")[0].replace(/[._-]+/g, " "),
+                phone: "",
+                address: ""
+            },
+            paymentMethods: [{
+                id: "cod-" + currentUser.email,
+                type: "cod",
+                label: "Cash on Delivery"
+            }]
+        };
+    }
+
+    return customerAccounts[currentUser.email];
+}
+
+function paymentMethodLabel(type) {
+    var labels = {
+        cod: "Cash on Delivery",
+        upi: "UPI (demo)",
+        card: "Credit or Debit Card (demo)"
+    };
+
+    return labels[type] || "";
+}
+
 // Pagination variables
 var currentPage = 1;
 
@@ -207,6 +246,10 @@ document.getElementById("loginForm").onsubmit = function(event) {
         email: document.getElementById("email").value.trim().toLowerCase(),
         role: document.getElementById("loginRole").value
     };
+
+    if (currentUser.role == "customer") {
+        getCustomerAccount();
+    }
 
     document.getElementById("loginPage").classList.add("hidden");
 
@@ -752,6 +795,7 @@ function updateCart() {
     document.getElementById("cartItems").innerHTML = output;
     document.getElementById("totalPrice").innerText = total;
     document.getElementById("cartCount").innerText = count;
+    renderCheckoutPaymentOptions();
 }
 
 // Change quantity
@@ -788,17 +832,131 @@ function updateRoleNavigation() {
     var isAdmin = currentUser && currentUser.role == "admin";
     var isSeller = currentUser && currentUser.role == "seller";
 
+    document.getElementById("accountNavButton").classList.toggle("hidden", !isCustomer);
     document.getElementById("ordersNavButton").classList.toggle("hidden", !isCustomer);
     document.getElementById("adminNavButton").classList.toggle("hidden", !isAdmin);
     document.getElementById("sellerNavButton").classList.toggle("hidden", !isSeller);
 }
 
+function renderCheckoutPaymentOptions() {
+    var select = document.getElementById("checkoutPaymentMethod");
+    var account = getCustomerAccount();
+    var selectedValue = select.value;
+    var methods = account ? account.paymentMethods : [];
+
+    if (!methods.length) {
+        select.innerHTML = '<option value="">Add a payment method in My Account</option>';
+        select.disabled = true;
+        return;
+    }
+
+    select.innerHTML = methods.map(function(method) {
+        return `<option value="${escapeHTML(method.id)}">${escapeHTML(method.label)}</option>`;
+    }).join("");
+    select.disabled = false;
+
+    if (methods.some(function(method) {
+        return method.id == selectedValue;
+    })) {
+        select.value = selectedValue;
+    }
+}
+
+function renderCustomerAccount() {
+    var account = getCustomerAccount();
+    if (!account) {
+        return;
+    }
+
+    var profileForm = document.getElementById("customerProfileForm");
+    profileForm.elements.name.value = account.profile.name;
+    profileForm.elements.email.value = currentUser.email;
+    profileForm.elements.phone.value = account.profile.phone;
+    profileForm.elements.address.value = account.profile.address;
+
+    var output = account.paymentMethods.map(function(method) {
+        return `
+            <article class="payment-method-card">
+                <strong>${escapeHTML(method.label)}</strong>
+                <span>Demo option · no payment credentials saved</span>
+                <button class="danger-button"
+                    onclick="removePaymentMethod(${inlineArgument(method.id)})">
+                    Remove
+                </button>
+            </article>
+        `;
+    }).join("");
+
+    document.getElementById("paymentMethods").innerHTML = output ||
+        '<p class="empty-message">No payment methods added yet.</p>';
+    renderCheckoutPaymentOptions();
+}
+
+document.getElementById("customerProfileForm").onsubmit = function(event) {
+    event.preventDefault();
+
+    var account = getCustomerAccount();
+    if (!account) {
+        return;
+    }
+
+    var form = event.currentTarget;
+    var name = form.elements.name.value.trim();
+    if (!name) {
+        alert("Enter your name before saving your profile.");
+        return;
+    }
+
+    account.profile = {
+        name: name,
+        phone: form.elements.phone.value.trim(),
+        address: form.elements.address.value.trim()
+    };
+    alert("Profile saved for this page session.");
+};
+
+document.getElementById("paymentMethodForm").onsubmit = function(event) {
+    event.preventDefault();
+
+    var account = getCustomerAccount();
+    var type = event.currentTarget.elements.type.value;
+    var label = paymentMethodLabel(type);
+
+    if (!account || !label) {
+        alert("Choose a valid payment method.");
+        return;
+    }
+
+    account.paymentMethods.push({
+        id: type + "-" + Date.now().toString(36),
+        type: type,
+        label: label
+    });
+    event.currentTarget.reset();
+    renderCustomerAccount();
+};
+
+function removePaymentMethod(methodId) {
+    var account = getCustomerAccount();
+    if (!account) {
+        return;
+    }
+
+    account.paymentMethods = account.paymentMethods.filter(function(method) {
+        return method.id != methodId;
+    });
+    renderCustomerAccount();
+}
+
 function hideContentPages() {
+    stopHeroCarousel();
+
     [
         "homePage",
         "cartPage",
         "wishlistPage",
         "ordersPage",
+        "accountPage",
         "productDetailsPage",
         "adminDashboard",
         "sellerDashboard"
@@ -1315,7 +1473,43 @@ function renderCustomerOrders() {
         var items = order.items.map(function(item) {
             return `<li>${escapeHTML(item.name)} × ${escapeHTML(item.quantity)} — ₹${escapeHTML(item.price * item.quantity)}</li>`;
         }).join("");
-        var history = (Array.isArray(order.history) ? order.history : []).map(function(entry) {
+        var statusHistory = Array.isArray(order.history) ? order.history : [];
+        var progressStatus = order.status;
+        var isCancelled = order.status == "Cancelled";
+
+        if (isCancelled) {
+            for (var historyIndex = statusHistory.length - 1; historyIndex >= 0; historyIndex--) {
+                if (trackingStatuses.indexOf(statusHistory[historyIndex].status) != -1) {
+                    progressStatus = statusHistory[historyIndex].status;
+                    break;
+                }
+            }
+        }
+
+        var activeStepIndex = trackingStatuses.indexOf(progressStatus);
+        var trackingSteps = trackingStatuses.map(function(status, index) {
+            var statusEntries = statusHistory.filter(function(entry) {
+                return entry.status == status;
+            });
+            var statusEntry = statusEntries[statusEntries.length - 1];
+            var stepClass = index < activeStepIndex || (isCancelled && index == activeStepIndex)
+                ? "is-complete"
+                : index == activeStepIndex ? "is-current" : "is-pending";
+            var isCompleted = index < activeStepIndex ||
+                (isCancelled && index == activeStepIndex);
+            var stepTime = statusEntry
+                ? new Date(statusEntry.updatedAt).toLocaleString()
+                : isCompleted ? "Completed"
+                    : index == activeStepIndex ? "In progress" : "Awaiting update";
+
+            return `
+                <li class="${stepClass}">
+                    <strong>${escapeHTML(status)}</strong>
+                    <span>${escapeHTML(stepTime)}</span>
+                </li>
+            `;
+        }).join("");
+        var history = statusHistory.map(function(entry) {
             return `
                 <li>
                     <strong>${escapeHTML(entry.status)}</strong>
@@ -1333,8 +1527,14 @@ function renderCustomerOrders() {
                     </div>
                     <strong>${escapeHTML(order.status)}</strong>
                 </div>
+                <h4>Shipping &amp; delivery progress</h4>
+                ${isCancelled ? '<p class="tracking-cancelled">This order was cancelled.</p>' : ""}
+                <ol class="order-tracking-steps" aria-label="Shipping and delivery progress">
+                    ${trackingSteps}
+                </ol>
                 <ul class="order-items">${items}</ul>
                 <p>Total: ₹${escapeHTML(order.total)}</p>
+                <p>Payment method: ${escapeHTML(order.paymentMethod || "Not specified")}</p>
                 <h4>Tracking history</h4>
                 <ol class="tracking-history">${history}</ol>
             </article>
@@ -1349,10 +1549,64 @@ function renderCustomerOrders() {
 }
 
 // Navigate between pages
+function renderHeroSlide(index) {
+    var slides = document.querySelectorAll(".hero-slide");
+    var indicators = document.querySelectorAll(".hero-pagination button");
+
+    if (!slides.length) {
+        return;
+    }
+
+    heroSlideIndex = (index + slides.length) % slides.length;
+    slides.forEach(function(slide, slideIndex) {
+        var isActive = slideIndex == heroSlideIndex;
+        slide.classList.toggle("is-active", isActive);
+        slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+    });
+    indicators.forEach(function(indicator, indicatorIndex) {
+        var isActive = indicatorIndex == heroSlideIndex;
+        indicator.classList.toggle("is-active", isActive);
+        if (isActive) {
+            indicator.setAttribute("aria-current", "true");
+        } else {
+            indicator.removeAttribute("aria-current");
+        }
+    });
+}
+
+function stopHeroCarousel() {
+    if (heroCarouselTimer !== null) {
+        window.clearInterval(heroCarouselTimer);
+        heroCarouselTimer = null;
+    }
+}
+
+function startHeroCarousel() {
+    stopHeroCarousel();
+    if (document.getElementById("homePage").classList.contains("hidden")) {
+        return;
+    }
+
+    heroCarouselTimer = window.setInterval(function() {
+        renderHeroSlide(heroSlideIndex + 1);
+    }, 7000);
+}
+
+function goToHeroSlide(index) {
+    renderHeroSlide(index);
+    startHeroCarousel();
+}
+
+function changeHeroSlide(direction) {
+    goToHeroSlide(heroSlideIndex + direction);
+}
+
 function showHome() {
 
     hideContentPages();
     document.getElementById("homePage").classList.remove("hidden");
+    renderHeroSlide(heroSlideIndex);
+    startHeroCarousel();
 
 }
 function showCart() {
@@ -1370,6 +1624,17 @@ function showOrders() {
     hideContentPages();
     document.getElementById("ordersPage").classList.remove("hidden");
     renderCustomerOrders();
+}
+
+function showAccount() {
+    if (!currentUser || currentUser.role != "customer") {
+        alert("Customer account access is available from a customer demo login.");
+        return;
+    }
+
+    hideContentPages();
+    document.getElementById("accountPage").classList.remove("hidden");
+    renderCustomerAccount();
 }
 
 function showAdminDashboard() {
@@ -1412,6 +1677,15 @@ function checkout() {
         return;
     }
 
+    var account = getCustomerAccount();
+    var paymentMethod = account && account.paymentMethods.find(function(method) {
+        return method.id == document.getElementById("checkoutPaymentMethod").value;
+    });
+    if (!paymentMethod) {
+        alert("Add a payment method in My Account before placing an order.");
+        return;
+    }
+
     var orderItems = cart.map(function(cartItem) {
         var product = products.find(function(item) {
             return item.name == cartItem.name;
@@ -1447,6 +1721,7 @@ function checkout() {
         customerEmail: currentUser.email,
         createdAt: createdAt,
         status: "Placed",
+        paymentMethod: paymentMethod.label,
         history: [{
             status: "Placed",
             updatedAt: createdAt,

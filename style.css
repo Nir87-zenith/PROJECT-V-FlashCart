@@ -430,25 +430,150 @@ header button {
 /* Homepage Banner */
 
 .banner {
+    position: relative;
+    isolation: isolate;
     margin: 30px 5%;
-    padding: 55px 35px;
+    min-height: 340px;
+    padding: 0;
+    overflow: hidden;
     border-radius: 10px;
     background: linear-gradient(120deg, #352b19, #151411, #292014);
     border: 1px solid #685332;
 }
 
+.hero-slides {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 48px 80px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(24px);
+    transition: opacity 650ms ease, transform 650ms ease;
+}
+
+.hero-slide::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+        linear-gradient(90deg, #11110ff2 0%, #11110fce 42%, #11110f35 100%),
+        linear-gradient(0deg, #11110f70, transparent 55%);
+    content: "";
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+}
+
+.hero-slide img {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.hero-slide-content {
+    position: relative;
+    z-index: 1;
+    width: min(620px, 100%);
+}
+
 .banner h1 {
-    font-size: 38px;
+    margin: 0 0 12px;
+    font-size: clamp(32px, 5vw, 48px);
     color: #f0d99e;
 }
 
 .banner p {
+    max-width: 520px;
     color: #ddd3bf;
     line-height: 1.6;
 }
 
 .banner button {
     margin-top: 10px;
+}
+
+.hero-arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid #d5b36a88;
+    border-radius: 50%;
+    background: #11110f99;
+    color: #f0d99e;
+    font-size: 30px;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.hero-arrow:hover {
+    background: #d5b36a;
+    color: #17140e;
+}
+
+.hero-previous {
+    left: 18px;
+}
+
+.hero-next {
+    right: 18px;
+}
+
+.hero-pagination {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 17px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+}
+
+.hero-pagination button {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    padding: 0;
+    border: 1px solid #f0d99e;
+    border-radius: 50%;
+    background: #11110f99;
+}
+
+.hero-pagination button.is-active {
+    background: #f0d99e;
+    box-shadow: 0 0 8px #f0d99e99;
+}
+
+.hero-pagination button:focus-visible,
+.hero-arrow:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        transition: none;
+    }
 }
 
 /* Sections and Categories */
@@ -746,6 +871,72 @@ header button {
     margin-top: 0;
 }
 
+.account-form {
+    display: grid;
+    max-width: 760px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.account-form label {
+    display: grid;
+    gap: 7px;
+    color: #ddd3bf;
+}
+
+.account-form input,
+.account-form select,
+.account-form textarea,
+.total-box select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid #665638;
+    border-radius: 6px;
+    background: #11110f;
+    color: white;
+    font: inherit;
+}
+
+.account-form textarea {
+    resize: vertical;
+}
+
+.account-form button {
+    align-self: end;
+}
+
+.payment-method-form {
+    margin-top: 18px;
+}
+
+.payment-method-list {
+    display: grid;
+    gap: 10px;
+}
+
+.payment-method-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: #171611;
+    border: 1px solid #39352c;
+    border-radius: 8px;
+}
+
+.payment-method-card span {
+    color: #c7c0b1;
+    font-size: 14px;
+}
+
+.checkout-payment-label {
+    display: block;
+    margin: 12px 0 7px;
+    color: #ddd3bf;
+}
+
 .dashboard-form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -855,6 +1046,79 @@ header button {
 .order-status-form select {
     width: auto;
     min-width: 180px;
+}
+
+.order-tracking-steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    margin: 12px 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.order-tracking-steps li {
+    position: relative;
+    min-width: 0;
+    padding: 24px 8px 0 0;
+    color: #a9a18f;
+    font-size: 13px;
+}
+
+.order-tracking-steps li::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #665638;
+    border-radius: 50%;
+    background: #201f1a;
+    content: "";
+}
+
+.order-tracking-steps li::after {
+    position: absolute;
+    top: 5px;
+    right: 0;
+    left: 16px;
+    height: 2px;
+    background: #55472e;
+    content: "";
+}
+
+.order-tracking-steps li:last-child::after {
+    display: none;
+}
+
+.order-tracking-steps li.is-complete::before,
+.order-tracking-steps li.is-current::before {
+    border-color: #d5b36a;
+    background: #d5b36a;
+    box-shadow: 0 0 8px #d5b36a88;
+}
+
+.order-tracking-steps li.is-complete::after {
+    background: #d5b36a;
+}
+
+.order-tracking-steps strong {
+    display: block;
+    color: #ddd3bf;
+}
+
+.order-tracking-steps li.is-current strong {
+    color: #f0d99e;
+}
+
+.order-tracking-steps span {
+    display: block;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.tracking-cancelled {
+    color: #f0a29a !important;
 }
 
 .tracking-history {
@@ -988,7 +1252,25 @@ footer {
     }
 
     .banner {
-        padding: 30px 20px;
+        min-height: 310px;
+        padding: 0;
+    }
+
+    .hero-slide {
+        padding: 42px 54px;
+    }
+
+    .hero-previous {
+        left: 8px;
+    }
+
+    .hero-next {
+        right: 8px;
+    }
+
+    .payment-method-card {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
 
@@ -1123,6 +1405,17 @@ footer {
     .pagination {
         gap: 6px;
         padding: 9px;
+    }
+
+    @media (max-width: 650px) {
+        .order-tracking-steps {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: 8px;
+        }
+
+        .order-tracking-steps li::after {
+            display: none;
+        }
     }
 
     .pagination button {

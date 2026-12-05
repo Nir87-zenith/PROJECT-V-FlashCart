@@ -59,6 +59,7 @@
             <div>
                 <button onclick="showHome()">Home</button>
                 <button onclick="showCart()">Cart 🛒 (<span id="cartCount">0</span>)</button>
+                <button id="accountNavButton" class="hidden" onclick="showAccount()">My Account</button>
                 <button id="ordersNavButton" class="hidden" onclick="showOrders()">My Orders</button>
                 <button id="adminNavButton" class="hidden" onclick="showAdminDashboard()">Admin Dashboard</button>
                 <button id="sellerNavButton" class="hidden" onclick="showSellerDashboard()">Seller Dashboard</button>
@@ -72,10 +73,60 @@
         <!-- Homepage -->
         <div id="homePage">
 
-            <section class="banner">
-                <h1>Big Deals. Better Choices.</h1>
-                <p>Discover your favourite products at amazing prices.</p>
-                <button onclick="goToProducts()">Shop Now</button>
+            <section class="banner" aria-label="Featured offers">
+                <div class="hero-slides" aria-live="off">
+                    <article class="hero-slide is-active" data-slide="0" aria-hidden="false">
+                        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="">
+                        <div class="hero-slide-content">
+                            <h1>Big Deals. Better Choices.</h1>
+                            <p>Discover your favourite products at amazing prices.</p>
+                            <button onclick="goToProducts()">Shop Now</button>
+                        </div>
+                    </article>
+                    <article class="hero-slide" data-slide="1" aria-hidden="true">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="">
+                        <div class="hero-slide-content">
+                            <h1>Find Your Everyday Style</h1>
+                            <p>Fresh fashion and accessories, picked for you.</p>
+                            <button onclick="goToProducts()">Explore Fashion</button>
+                        </div>
+                    </article>
+                    <article class="hero-slide" data-slide="2" aria-hidden="true">
+                        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="">
+                        <div class="hero-slide-content">
+                            <h1>Power Up Your Day</h1>
+                            <p>Shop smart electronics and useful everyday tech.</p>
+                            <button onclick="goToProducts()">Explore Electronics</button>
+                        </div>
+                    </article>
+                    <article class="hero-slide" data-slide="3" aria-hidden="true">
+                        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="">
+                        <div class="hero-slide-content">
+                            <h1>Make Yourself at Home</h1>
+                            <p>Thoughtful finds to make your space feel special.</p>
+                            <button onclick="goToProducts()">Explore Home</button>
+                        </div>
+                    </article>
+                    <article class="hero-slide" data-slide="4" aria-hidden="true">
+                        <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="">
+                        <div class="hero-slide-content">
+                            <h1>A Little Time for You</h1>
+                            <p>Discover beauty and self-care essentials.</p>
+                            <button onclick="goToProducts()">Explore Beauty</button>
+                        </div>
+                    </article>
+                </div>
+                <button class="hero-arrow hero-previous" type="button"
+                    aria-label="Previous banner" onclick="changeHeroSlide(-1)">&#8249;</button>
+                <button class="hero-arrow hero-next" type="button"
+                    aria-label="Next banner" onclick="changeHeroSlide(1)">&#8250;</button>
+                <div class="hero-pagination" role="group" aria-label="Choose a banner">
+                    <button class="is-active" type="button" aria-label="Show banner 1" aria-current="true" onclick="goToHeroSlide(0)"></button>
+                    <button type="button" aria-label="Show banner 2" onclick="goToHeroSlide(1)"></button>
+                    <button type="button" aria-label="Show banner 3" onclick="goToHeroSlide(2)"></button>
+                    <button type="button" aria-label="Show banner 4" onclick="goToHeroSlide(3)"></button>
+                    <button type="button" aria-label="Show banner 5" onclick="goToHeroSlide(4)"></button>
+                </div>
             </section>
 
             <section class="section">
@@ -123,6 +174,9 @@
 
             <div class="total-box">
                 <h2>Total: ₹<span id="totalPrice">0</span></h2>
+                <label class="checkout-payment-label" for="checkoutPaymentMethod">Payment method</label>
+                <select id="checkoutPaymentMethod"></select>
+                <p class="demo-notice">Demo checkout only. No payment is processed.</p>
                 <button onclick="checkout()">Place Order</button>
                 <button class="back-button" onclick="showHome()">Continue Shopping</button>
             </div>
@@ -147,6 +201,49 @@
             <p class="demo-notice">Order updates are kept only for this page session and clear when you refresh.</p>
             <div id="myOrders"></div>
             <button class="back-button" onclick="showHome()">Continue Shopping</button>
+        </div>
+
+        <div id="accountPage" class="section hidden">
+            <h1>My Account</h1>
+            <p class="demo-notice">Profile and payment choices stay in memory for this page session only.</p>
+            <section class="dashboard-panel">
+                <h2>Customer profile</h2>
+                <form id="customerProfileForm" class="account-form">
+                    <label>
+                        Full name
+                        <input name="name" type="text" maxlength="80" required>
+                    </label>
+                    <label>
+                        Email address
+                        <input name="email" type="email" readonly>
+                    </label>
+                    <label>
+                        Phone number
+                        <input name="phone" type="tel" maxlength="25" placeholder="Add a contact number">
+                    </label>
+                    <label>
+                        Delivery address
+                        <textarea name="address" maxlength="300" rows="3" placeholder="Add your delivery address"></textarea>
+                    </label>
+                    <button type="submit">Save profile</button>
+                </form>
+            </section>
+            <section class="dashboard-panel">
+                <h2>Payment methods</h2>
+                <p class="demo-notice">Choose a demo payment type only. Do not enter card numbers or payment credentials.</p>
+                <div id="paymentMethods" class="payment-method-list"></div>
+                <form id="paymentMethodForm" class="account-form payment-method-form">
+                    <label>
+                        Add a payment method
+                        <select name="type" required>
+                            <option value="cod">Cash on Delivery</option>
+                            <option value="upi">UPI (demo)</option>
+                            <option value="card">Credit or Debit Card (demo)</option>
+                        </select>
+                    </label>
+                    <button type="submit">Add method</button>
+                </form>
+            </section>
         </div>
 
         <div id="productDetailsPage" class="section hidden">
